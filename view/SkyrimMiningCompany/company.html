@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; height: 100%; }
+  body { font-family: "Futura Condensed", "Segoe UI", Arial, sans-serif; color: #e9e1cf; }
+  #wrap { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+  #wrap.open { display: flex; }
+  #panel {
+    width: 60vw; max-height: 84vh; display: flex; flex-direction: column;
+    background: linear-gradient(180deg, rgba(20,15,10,0.94), rgba(12,9,6,0.92));
+    border: 1px solid rgba(214,174,112,0.45); border-radius: 6px;
+    box-shadow: 0 0 44px rgba(196,140,70,0.22), inset 0 0 30px rgba(196,140,70,0.07);
+  }
+  #panel.size-s { width: 32vw; min-width: 60vh; }
+  #panel.size-m { width: 42vw; min-width: 76vh; }
+  #panel.size-l { width: 56vw; height: 84vh; }
+  header { padding: 1.5vh 1.6vw 0.9vh; border-bottom: 1px solid rgba(214,174,112,0.25); display: flex; justify-content: space-between; align-items: flex-end; }
+  #title { white-space: nowrap; font-size: 2.6vh; letter-spacing: 0.14em; color: #f0c98b; text-transform: uppercase; }
+  #summary { font-size: 1.6vh; color: #b3a68e; text-align: right; line-height: 1.45; }
+  #summary b { color: #f0c98b; font-weight: 600; }
+  #tabs { display: flex; gap: 0.3vw; padding: 0.7vh 1.2vw 0; border-bottom: 1px solid rgba(214,174,112,0.25); }
+  .tab { padding: 0.6vh 0.9vw 0.7vh; font-size: 1.75vh; color: #9a907c; cursor: pointer; border-radius: 4px 4px 0 0; white-space: nowrap; }
+  .tab .k { font-size: 1.3vh; color: #6f6656; margin-right: 0.3vw; }
+  .tab.cur { color: #fff; background: rgba(240,190,110,0.18); box-shadow: inset 0 -2px 0 #f0c98b; }
+  #body { flex: 1 1 auto; min-height: 0; display: flex; }
+  #panel.size-s #title, #panel.size-m #title { font-size: 2.2vh; }
+  #list { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; padding: 0.6vh 0 1.2vh; scrollbar-width: none; }
+  #list::-webkit-scrollbar { display: none; }
+  h2 { margin: 1.3vh 1.6vw 0.4vh; font-size: 1.55vh; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #c9a36a;
+       border-bottom: 1px solid rgba(214,174,112,0.16); padding-bottom: 0.3vh; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 0.5vh 1.6vw; font-size: 1.95vh; }
+  .row .label { white-space: nowrap; }
+  .row .detail { font-size: 1.6vh; color: #b8a888; margin-left: 1.2vw; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row.act { cursor: pointer; }
+  .row.act .label::before { content: "\25B8  "; color: #8c7448; }
+  .row.text { color: #cfc4ad; }
+  .row.text .label { white-space: normal; }
+  .row.dim { color: #77705f; }
+  .row.dim .detail { color: #6c6555; }
+  .row.log .detail { flex-shrink: 0; }  /* journal time never gets cut off by a long two-line entry */
+  .row.good .detail { color: #b9d99a; }
+  .row.warn .detail, .row.warn .label { color: #f0a070; }
+  .row.busy .detail { color: #f0c98b; }
+  .row.sel { background: linear-gradient(90deg, rgba(240,190,110,0.30), rgba(240,190,110,0.05)); color: #fff; box-shadow: inset 3px 0 0 #f0c98b; }
+  .row.sel .detail { color: #f6e3c2; }
+  .row.sel.locked { background: linear-gradient(90deg, rgba(160,140,110,0.22), rgba(160,140,110,0.03)); box-shadow: inset 3px 0 0 #8c7f68; color: #b0a58f; }
+  .pick { color: #f0c98b; }
+  .pick::before { content: "\2039  "; color: #8c7448; } .pick::after { content: "  \203A"; color: #8c7448; }
+  .bar { display: inline-block; width: 7vw; height: 0.7vh; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; vertical-align: middle; margin-left: 0.6vw; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #b9853f, #f0c98b); }
+  table { border-collapse: collapse; margin: 0.3vh 1.6vw; width: calc(100% - 3.2vw); font-size: 1.75vh; }
+  th { text-align: right; font-weight: 600; color: #9a907c; font-size: 1.45vh; padding: 0.3vh 0.5vw; }
+  th:first-child, td:first-child { text-align: left; }
+  td { text-align: right; padding: 0.3vh 0.5vw; border-top: 1px solid rgba(214,174,112,0.08); }
+  td.z { color: #5f5949; }
+  #info { flex: 0 0 auto; min-height: 2.2vh; padding: 0.8vh 1.6vw; font-size: 1.6vh; line-height: 1.35; color: #d8c9a8; border-top: 1px solid rgba(214,174,112,0.18); }
+  #info .why { color: #f0a070; }
+  footer { padding: 0.8vh 1.6vw 1.1vh; border-top: 1px solid rgba(214,174,112,0.25); font-size: 1.4vh; color: #9a907c; display: flex; gap: 0.4vh 1.4vw; flex-wrap: wrap; }
+  footer b { color: #e9e1cf; font-weight: 600; }
+  /* overview cards */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8vw; margin: 0.9vh 1.6vw 0.4vh; }
+  .kpi { background: rgba(240,190,110,0.07); border: 1px solid rgba(214,174,112,0.22); border-radius: 5px; padding: 0.9vh 0.8vw; }
+  .kpi .t { font-size: 1.3vh; letter-spacing: 0.1em; text-transform: uppercase; color: #9a907c; }
+  .kpi .v { font-size: 2.6vh; color: #f0c98b; margin-top: 0.3vh; white-space: nowrap; }
+  .kpi .s { font-size: 1.4vh; color: #b3a68e; margin-top: 0.2vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi .bar { width: 100%; margin: 0.6vh 0 0; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7vw; margin: 0.4vh 1.6vw 0.6vh; }
+  .card { border: 1px solid rgba(214,174,112,0.18); border-left: 3px solid #5f5545; border-radius: 4px; padding: 0.7vh 0.7vw; background: rgba(255,255,255,0.025); min-height: 6.4vh; }
+  .card .t { font-size: 1.45vh; color: #c9a36a; letter-spacing: 0.06em; text-transform: uppercase; display: flex; justify-content: space-between; }
+  .card .t span { color: #8c826e; text-transform: none; letter-spacing: 0; }
+  .card .m { font-size: 1.8vh; margin-top: 0.4vh; color: #e9e1cf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .d { font-size: 1.45vh; color: #a89c84; margin-top: 0.2vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card.busy { border-left-color: #f0c98b; } .card.busy .d { color: #f0c98b; }
+  .card.good { border-left-color: #9cc27a; } .card.good .d { color: #b9d99a; }
+  .card.warn { border-left-color: #e08a5a; } .card.warn .m, .card.warn .d { color: #f0a070; }
+  .card.off { opacity: 0.45; }
+  .row.fold .label::before { content: "\25B8  "; color: #c9a36a; }
+  .row.fold.open .label::before { content: "\25BE  "; }
+  .row.fold { font-size: 1.7vh; letter-spacing: 0.1em; text-transform: uppercase; color: #c9a36a; margin-top: 0.6vh; border-top: 1px solid rgba(214,174,112,0.16); }
+  .row.fold .detail { text-transform: none; letter-spacing: 0; font-size: 1.5vh; color: #8c826e; }
+  .row.fold.act .label::before { content: "\25B8  "; }
+  .row.fold.open.act .label::before { content: "\25BE  "; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="panel">
+  <header><div id="title">Skyrim Mining Company</div><div id="summary"></div></header>
+  <div id="body"><div id="list"></div></div>
+  <div id="info"></div>
+  <footer><span id="hintMove"><b>&#8593;&#8595;</b> choose</span><span id="hintPick"><b>&#8592;&#8594;</b> change</span><span id="hintDo"><b>A</b> / Enter / click: do it</span><span id="hintClose"><b>B</b> / Esc / right click: close</span></footer>
+</div></div>
+<script>
+  // The DLL calls update(state) whenever the company changes, openView(tab) / closeView() and nav(key).
+  // Every action goes back through window.smcAction("verb:arg:arg").
+  var S = null, tab = 'overview', cur = 0, rowsEl = [], rowsDef = [];
+  // last real mouse position: rows are rebuilt on every update, and a resting cursor must not steal the keyboard/controller selection
+  var mouseX = -1, mouseY = -1;
+  var pick = {};  // values chosen with left/right, kept per row key
+
+  // ---------------- texts ----------------
+  // T(text, a0, a1, ...): fills {0}, {1}, ... with the extra arguments.
+  function T(en) {
+    var s = en;
+    for (var i = 1; i < arguments.length; ++i) s = s.split('{' + (i - 1) + '}').join(arguments[i]);
+    return s;
+  }
+  function num(x) { return String(x); }
+
+  function act(a) { if (window.smcAction) window.smcAction(a); }
+  function g(v) { v = Math.round(v); return v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function gold(v) { return g(v) + ' ' + T('gold'); }
+  function hrs(h) {
+    if (h <= 0) return T('now');
+    if (h < 1) return Math.max(1, Math.round(h * 60)) + ' min';
+    if (h < 48) { var r = Math.round(h * 10) / 10; return num(r % 1 ? r.toFixed(1) : r) + ' h'; }
+    return num(Math.round(h / 24 * 10) / 10) + ' ' + T('days');
+  }
+  function ore(i) { return S && S.ores[i] !== undefined ? S.ores[i] : '?'; }
+  function oreW(i) { return ore(i) + ' ' + T('ore'); }        // "Iron ore"
+  function oreN(i) { return ore(i); }                          // "Iron"
+  function ingW(i) { return T('{0} ingots', ore(i)); }         // "Iron ingots"
+  function aOre(i) { var n = ore(i); return ('AEIOU'.indexOf(n[0]) >= 0 ? 'an ' : 'a ') + n; }
+  function esc(t) { return String(t).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function bar(f) { return '<span class="bar"><i style="width:' + Math.round(Math.max(0, Math.min(1, f)) * 100) + '%"></i></span>'; }
+  function money() { return S.safe + S.purse; }
+
+  // ---------------- building blocks ----------------
+  var out;  // list of {type, ...}
+  function H(t) { out.push({ type: 'h', text: t }); }
+  function TX(label, detail, cls) { out.push({ type: 'row', label: label, detail: detail || '', cls: (cls || '') + ' text' }); }
+  function TABLE(html) { out.push({ type: 'html', html: html }); }
+  // A(label, detail, action, hint, opts): selectable row. opts.locked = reason (shown, row stays selectable), opts.pick = {key, values, labels}
+  function A(label, detail, action, hint, opts) {
+    opts = opts || {};
+    out.push({ type: 'row', label: label, detail: detail || '', action: action, hint: hint || '', locked: opts.locked || '', pick: opts.pick, cls: opts.cls || '', key: opts.key || label, section: opts.section, local: opts.local });
+  }
+  function pickVal(key, values, def) {
+    if (pick[key] === undefined || values.indexOf(pick[key]) < 0) pick[key] = values.indexOf(def) >= 0 ? def : values[0];
+    return pick[key];
+  }
+
+  // ---------------- stations ----------------
+  // Every place in the headquarters opens its own small window with only its own things (like the old ledgers).
+  // The overview (status boards / MCM) only shows; it starts nothing.
+  function pageBuy() {
+    if (S.bought) {
+      TX(T('The Skyrim Mining Company is yours.'), '', 'good');
+      TX(T('The key is in your inventory. Hire your first workers at the hiring ledger in the headquarters.'));
+      return;
+    }
+    H(T('For sale'));
+    TX(T('The Skyrim Mining Company is for sale. Buy it to hire workers, search mines, research and sell ore and ingots.'));
+    TX(T('Price'), gold(S.price));
+    TX(T('Your gold'), gold(S.purse), S.purse >= S.price ? 'good' : 'warn');
+    A(T('Buy the company'), gold(S.price), 'buy', T('You get the key to the headquarters.'), { locked: money() < S.price ? T('Not enough gold.') : '' });
+  }
+
+  function workerLine() {
+    var w = S.workers;
+    return T('{0} free · {1} resting · {2} busy', w.free, w.resting, w.total - w.free - w.resting);
+  }
+
+  function workerCounts(full) {
+    var w = S.workers;
+    TX(T('Hired'), T('{0} of {1} slots', w.total, w.slots));
+    TX(T('Free'), String(w.free), w.free ? 'good' : 'dim');
+    TX(T('Resting'), w.resting + (w.injured || w.sick ? T(' · {0} injured · {1} sick', w.injured, w.sick) : '') + (w.resting ? ' ' + T('— next ready in {0}', hrs(+w.restLeft[0])) : ''), w.injured || w.sick ? 'warn' : '');
+    if (!full) return;
+    TX(T('Searching / mining'), w.searching + ' / ' + w.mining);
+    TX(T('Smelting / research / delivery'), w.smelting + ' / ' + w.research + ' / ' + w.delivery);
+    TX(T('Workers died'), String(S.stats.deaths), S.stats.deaths ? 'warn' : 'dim');
+    if (w.restLeft.length) TX(T('Rest ends'), w.restLeft.map(function (h, i) { var k = +w.restHealth[i]; return hrs(+h) + (k === 1 ? ' (' + T('injured') + ')' : k === 2 ? ' (' + T('sick') + ')' : ''); }).join(' · '), 'dim');
+    if (S.stats.injuries || S.stats.sicknesses) TX(T('Injuries / sicknesses'), S.stats.injuries + ' / ' + S.stats.sicknesses + (S.stats.healthDeaths ? ' — ' + T('of them died of injury or sickness: {0}', S.stats.healthDeaths) : ''), 'dim');
+  }
+
+  function runningNow() {
+    var any = false;
+    S.mines.forEach(function (m, i) {
+      if (m.state === 'searching') { TX(T('Mine {0}: searching for {1}', i + 1, ore(m.ore)), T('back in {0}', hrs(m.left)), 'busy'); any = true; }
+      else if (m.state === 'mining') { TX(T('Mine {0}: {1} worker(s) mine {2}', i + 1, m.workers, m.amount + ' ' + oreN(m.ore)), T('done in {0}', hrs(m.left)), 'busy'); any = true; }
+      else if (m.state === 'recovering') { TX(T('Mine {0}: recovering {1}', i + 1, oreW(m.ore)), T('back in {0}', hrs(m.left)), 'busy'); any = true; }
+      else if (m.state === 'found') { TX(T('Mine {0}: {1}, {2} ore, waits for miners', i + 1, ore(m.ore), m.amount), '', 'good'); any = true; }
+      else if (m.state === 'lost') { TX(T('Mine {0}: the miners died — ore can be recovered', i + 1), '', 'warn'); any = true; }
+    });
+    [['Mining research', S.researchMining], ['Smelting research', S.researchSmelting]].forEach(function (r) {
+      if (r[1].active) { TX(T(r[0]) + ': ' + r[1].branches[r[1].type].name + ' ' + r[1].target, T('done in {0}', hrs(r[1].left)), 'busy'); any = true; }
+    });
+    S.smelters.forEach(function (s, i) {
+      if (s.staffed) { TX(T('Smelter {0}: {1} ({2} ingots)', i + 1, ore(s.ore), s.made), T('shift ends in {0}', hrs(s.shiftLeft)), 'busy'); any = true; }
+    });
+    if (S.delivery.active) { TX(S.delivery.loading ? T('Delivery: loading the carts') : T('Delivery on the road'), gold(S.delivery.value) + ' · ' + T('back in {0}', hrs(S.delivery.left)), 'busy'); any = true; }
+    if (!any) TX(T('Nothing is running.'), '', 'dim');
+  }
+
+  function stockTable(prices) {
+    var D = S.delivery;
+    var t = '<table><tr><th>' + T('Material') + '</th><th>' + T('Ore') + '</th><th>' + T('Ingots') + '</th>' + (prices ? '<th>' + T('Lot of {0} ore', D.lotSize) + '</th><th>' + T('Lot of {0} ingots', D.lotSize) + '</th>' : '') + '</tr>';
+    for (var o = 0; o < 7; ++o)
+      t += '<tr><td>' + ore(o) + '</td><td class="' + (S.oreStock[o] ? '' : 'z') + '">' + S.oreStock[o] + '</td><td class="' + (S.ingotStock[o] ? '' : 'z') + '">' + S.ingotStock[o] + '</td>' +
+           (prices ? '<td>' + g(S.orePrice[o]) + '</td><td>' + g(S.ingotPrice[o]) + '</td>' : '') + '</tr>';
+    TABLE(t + '</table>');
+  }
+
+  // ---------------- overview: cards + fold-out sections ----------------
+  var fold = { stock: true, stats: false, journal: false };
+  function kpi(t, v, sub, f) { return '<div class="kpi"><div class="t">' + t + '</div><div class="v">' + v + '</div><div class="s">' + (sub || '&nbsp;') + '</div>' + (f === undefined ? '' : bar(f)) + '</div>'; }
+  function card(cls, title, side, main, detail) {
+    return '<div class="card ' + cls + '"><div class="t">' + esc(title) + '<span>' + esc(side || '') + '</span></div><div class="m">' + esc(main) + '</div><div class="d">' + esc(detail || '') + '</div></div>';
+  }
+  function mineCard(m, i) {
+    var n = T('Mine {0}', i + 1);
+    if (m.state === 'locked') return card('off', n, '', T('Not researched'), T('Mining research: Mine Slots'));
+    if (m.state === 'empty') return card('', n, '', T('Empty'), T('send a worker to search'));
+    if (m.state === 'searching') return card('busy', n, T('searching'), T('{0} wanted', ore(m.ore)), T('back in {0}', hrs(m.left)));
+    if (m.state === 'found') return card('good', n, T('{0} ore', m.amount), T('{0} mine found', ore(m.ore)), T('waits for miners'));
+    if (m.state === 'mining') return card('busy', n, T('{0} miner(s)', m.workers), m.amount + ' ' + oreW(m.ore), T('done in {0}', hrs(m.left)));
+    if (m.state === 'recovering') return card('busy', n, T('recovery'), oreW(m.ore), T('back in {0}', hrs(m.left)));
+    if (m.state === 'lost') return card('warn', n, T('{0} ore', m.amount), T('Miners died'), T('recover or abandon'));
+    return card('', n, '', m.state, '');
+  }
+  function smelterCard(x, i) {
+    var n = T('Smelter {0}', i + 1);
+    if (!x.built) return card('off', n, '', T('Not built'), T('Smelting research: Smelter Slots'));
+    if (!x.staffed) return card('', n, x.renew ? T('follow-up on') : '', T('Idle'), T('no shift running'));
+    return card('busy', n, T('{0} ingot(s)', x.made), ore(x.ore) + (x.manager ? (S.manager && S.manager.hired ? T(' · manager') : T(' · follow-up')) : ''), T('next ingot {0} · ends {1}', hrs(x.cycleLeft), hrs(x.shiftLeft)));
+  }
+  function researchCard(title, R) {
+    var left = R.branches.filter(function (b) { return b.level < b.stages; }).length;
+    if (R.active) return card('busy', title, T('running'), R.branches[R.type].name + ' ' + R.target, T('done in {0}', hrs(R.left)));
+    return card(left ? '' : 'good', title, '', left ? T('Nothing running') : T('All done'), left ? T('{0} branch(es) left', left) : '');
+  }
+  function foldRow(key, title, side) {
+    A(title, side, null, fold[key] ? T('A / Enter: fold in') : T('A / Enter: fold out'), { local: function () { fold[key] = !fold[key]; }, cls: 'fold' + (fold[key] ? ' open' : ''), key: 'fold:' + key });
+  }
+  function pageOverview() {
+    var w = S.workers, s = S.stats;
+    TABLE('<div class="kpis">' +
+      kpi(T('Company safe'), g(S.safe), T('your purse {0}', g(S.purse))) +
+      kpi(T('Workers'), T('{0} free', w.free), T('{0} of {1} slots · {2} resting', w.total, w.slots, w.resting) + (w.sick ? ' · ' + T('{0} sick', w.sick) : '') + (w.injured ? ' · ' + T('{0} injured', w.injured) : ''), w.total ? (w.total - w.free - w.resting) / w.total : 0) +
+      kpi(T('Research'), S.researchDone + ' / ' + S.researchAll, S.manager.hired ? T('manager hired') : S.manager.researched ? T('manager can be hired') : T('the manager needs all'), S.researchDone / S.researchAll) +
+      kpi(T('Gold earned'), g(s.earned), T('spent {0}', g(s.spent))) + '</div>');
+    H(T('Mines'));
+    TABLE('<div class="cards">' + S.mines.map(mineCard).join('') + '</div>');
+    H(T('Smelters'));
+    TABLE('<div class="cards">' + S.smelters.map(smelterCard).join('') + '</div>');
+    H(T('Research, sales & manager'));
+    var D = S.delivery, G = S.manager;
+    var dCard = D.active ? card('busy', T('Delivery'), gold(D.value), D.loading ? T('Loading the carts') : T('On the road'), T('back in {0}', hrs(D.left))) : card('', T('Delivery'), '', T('At home'), T('sales ledger packs lots'));
+    var jobs = G.hired ? ['search', 'mining', 'smelting', 'selling'].filter(function (k) { return G[k]; }) : [];
+    var mCard = G.hired ? card(jobs.length ? 'good' : '', T('Manager'), T('hired'), jobs.length ? jobs.map(function (k) { return T(k); }).join(' · ') : T('Nothing switched on'), T('pays from the safe')) :
+      card('off', T('Manager'), '', G.researched ? T('Can be hired') : T('Not researched'), G.researched ? T('hiring ledger') : T('needs all research'));
+    TABLE('<div class="cards">' + researchCard(T('Mining research'), S.researchMining) + researchCard(T('Smelting research'), S.researchSmelting) + dCard + mCard +
+      card(s.deaths ? 'warn' : '', T('Workers died'), '', String(s.deaths), s.deaths ? T('mines with low safety') : T('nobody so far')) +
+      card('', T('Mined · smelted'), '', T('{0} ore · {1} ingots', g(s.ore), g(s.ingots)), T('{0} mine(s) found · {1} deliveries', s.mines, s.deliveries)) + '</div>');
+    var kinds = 0; for (var o = 0; o < 7; ++o) if (S.oreStock[o] || S.ingotStock[o]) ++kinds;
+    foldRow('stock', T('Stock'), T('{0} material(s)', kinds));
+    if (fold.stock) stockTable(false);
+    foldRow('stats', T('Statistics'), '');
+    if (fold.stats) {
+      TX(T('Gold earned / spent'), g(s.earned) + ' / ' + g(s.spent));
+      TX(T('Mines found · ore mined'), s.mines + ' · ' + g(s.ore));
+      TX(T('Ingots smelted · deliveries'), g(s.ingots) + ' · ' + s.deliveries);
+      TX(T('Research done'), T('{0} of {1}', S.researchDone, S.researchAll));
+      TX(T('Workers died'), String(s.deaths), s.deaths ? 'warn' : '');
+    }
+    foldRow('journal', T('Journal'), T('{0} entries', S.log.length));
+    if (fold.journal) {
+      if (!S.log.length) TX(T('No events yet.'), '', 'dim');
+      S.log.forEach(function (e) { TX(e.text, e.ago < 0.02 ? T('just now') : T('{0} ago', hrs(e.ago)), 'dim log'); });
+    }
+  }
+
+  // worker status board
+  function pageWorkers() { workerCounts(true); H(T('Running now')); runningNow(); }
+
+  // hire ledger
+  function pageHire() {
+    var w = S.workers;
+    workerCounts(false);
+    A(T('Hire a worker'), gold(w.hireCost), 'hire', T('Paid from the company safe first, then from your purse. Every worker costs a bit more than the one before.'),
+      { locked: w.total >= w.slots ? T('All slots are taken — unlock another slot.') : money() < w.hireCost ? T('Not enough gold.') : '' });
+    A(T('Unlock a worker slot'), w.slots >= 20 ? T('all unlocked') : gold(w.slotCost), 'slot', T('More slots let you hire more workers (20 at most).'),
+      { locked: w.slots >= 20 ? T('All 20 slots are unlocked.') : money() < w.slotCost ? T('Not enough gold.') : '' });
+    pageSupplies();
+    H(T('Manager'));
+    pageManager();
+  }
+
+  // meals, medicine, medic (worker health)
+  function pageSupplies() {
+    var h = S.health, w = S.workers;
+    H(T('Health and supplies'));
+    if (!h.on) TX(T('Injuries and sickness are switched off (MCM). Meals still shorten the rest.'), '', 'dim');
+    if (h.on && (w.injured || w.sick)) TX(T('Injured / sick now'), w.injured + ' / ' + w.sick, 'warn');
+    TX(T('Meals') + ' · ' + T('Medicine'), h.meals + ' · ' + h.medicine, h.meals || h.medicine ? 'good' : 'dim');
+    A(T('Order {0} meals', h.mealSize), gold(h.mealCost), 'meals',
+      h.on ? T('Every worker who comes back from a job eats one meal if there is one: rests {0} instead of {1} and falls sick less often ({2} % instead of {3} %).', hrs(h.mealRest), hrs(h.restHours), num(Math.round(h.sickMeal * 10) / 10), num(Math.round(h.sick * 10) / 10))
+           : T('Every worker who comes back from a job eats one meal if there is one and rests {0} instead of {1}.', hrs(h.mealRest), hrs(h.restHours)),
+      { locked: money() < h.mealCost ? T('Not enough gold.') : '' });
+    if (!h.on) return;
+    A(T('Order {0} medicine', h.medSize), gold(h.medCost), 'medicine', T('Injured and sick workers get one dose. Together with a meal an injury is no longer dangerous; sickness becomes much less dangerous.'),
+      { locked: money() < h.medCost ? T('Not enough gold.') : '' });
+    if (h.medic) TX(T('Medic'), T('hired'), 'good');
+    else A(T('Hire a medic'), gold(h.medicCost), 'medic', T('With a medic sick workers infect nobody and injured ones heal faster. With meal and medicine as well, nobody dies of sickness. Paid once.') + ' ' + T('Without a medic a sick worker infects another one with a {0} % chance.', num(Math.round(h.contagion))),
+      { locked: money() < h.medicCost ? T('Not enough gold.') : '' });
+    TX(T('Chance per returning worker') + ': ' + T('sick {0} % ({1} % with a meal) · injured {2} % in mines, {3} % elsewhere', num(Math.round(h.sick * 10) / 10), num(Math.round(h.sickMeal * 10) / 10), num(Math.round(h.injMine * 10) / 10), num(Math.round(h.injOther * 10) / 10)), '', 'dim');
+  }
+
+  // mine search ledger
+  function pageSearch() {
+    var M = S.mining, w = S.workers;
+    var used = S.mines.filter(function (m, i) { return i < M.slots && m.state !== 'empty'; }).length;
+    var ores = []; for (var o = 0; o <= M.maxRarity; ++o) ores.push(o);
+    var so = pickVal('searchOre', ores, M.maxRarity);
+    var sure = M.rarityChance >= so;
+    A(T('Search: ') + '<span class="pick">' + ore(so) + '</span>', gold(M.searchCost) + ' · ' + hrs(M.searchHours), 'search:' + so,
+      T('One worker searches for {0} mine.', aOre(so)) + ' ' + (so === 0 || sure ? T('The worker will find exactly this ore.') : T('The worker may find {0} instead (research Rarity Chance).', ore(so - 1))) +
+      ' ' + T('Mines hold up to {0} ore.', M.maxAmount),
+      { pick: { key: 'searchOre', values: ores }, locked: used >= M.slots ? T('All mine slots are in use.') : w.free < 1 ? T('No free worker.') : money() < M.searchCost ? T('Not enough gold.') : '' });
+    TX(T('Free workers'), String(w.free), w.free ? 'good' : 'dim');
+    TX(T('Mine slots in use'), T('{0} of {1}', used, M.slots));
+  }
+
+  // ledger / info board of one mine
+  function pageMine(i) {
+    var M = S.mining, w = S.workers, m = S.mines[i];
+    if (m.state === 'locked') { TX(T('Research Mine Slots to run a {0} mine.', i === 1 ? T('second') : T('third')), '', 'dim'); return; }
+    if (m.state === 'empty') { TX(T('No mine yet — send a worker to search (mine search ledger).'), '', 'dim'); return; }
+    if (m.state === 'searching') { TX(T('A worker searches for {0} mine', aOre(m.ore)), T('back in {0}', hrs(m.left)), 'busy'); return; }
+    if (m.state === 'mining') { TX(T('{0} worker(s) mine {1}', m.workers, m.amount + ' ' + oreW(m.ore)), T('done in {0}', hrs(m.left)), 'busy'); return; }
+    if (m.state === 'recovering') { TX(T('A worker recovers {0} (50-100 %)', oreW(m.ore)), T('back in {0}', hrs(m.left)), 'busy'); return; }
+    if (m.state === 'found') {
+      TX(T('{0} mine', ore(m.ore)), T('{0} ore', m.amount), 'good');
+      TX(T('Safety {0} of 6', M.safety), M.gap ? T('{0} % death chance per miner', num(Math.round(M.death * 10) / 10)) : T('no deaths'), M.gap ? 'warn' : 'good');
+      var crews = []; for (var n = 1; n <= M.maxWorkers; ++n) crews.push(n);
+      var k = 'crew' + i, c = pickVal(k, crews, Math.min(M.maxWorkers, Math.max(1, w.free)));
+      var wage = M.wage1 * c;
+      A(T('Mine with {0}', '<span class="pick">' + T(c > 1 ? '{0} workers' : '{0} worker', c) + '</span>'), gold(wage) + ' · ' + hrs(M.miningHours / c), 'mine:' + i + ':' + c,
+        T('All ore goes to the company stock when the mine is exhausted.') + ' ' + (M.gap ? T('If all miners die, the ore stays in the mine.') : T('Nobody dies.')) + ' ' + T('Free workers: {0}.', w.free),
+        { pick: { key: k, values: crews }, locked: w.free < c ? T('Not enough free workers.') : money() < wage ? T('Not enough gold.') : '' });
+      A(T('Abandon this mine'), '', 'abandon:' + i, T('Frees the mine slot. The ore is lost.'), { cls: 'dim' });
+      return;
+    }
+    if (m.state === 'lost') {
+      TX(T('All miners died. {0} are still in the mine.', m.amount + ' ' + oreW(m.ore)), '', 'warn');
+      A(T('Recover the ore'), gold(M.recoveryCost) + ' · ' + hrs(M.recoveryHours), 'recover:' + i, T('One worker recovers 50 to 100 % of the ore. Nobody dies during a recovery.'),
+        { locked: w.free < 1 ? T('No free worker.') : money() < M.recoveryCost ? T('Not enough gold.') : '' });
+      A(T('Abandon this mine'), '', 'abandon:' + i, T('Frees the mine slot. The ore is lost.'), { cls: 'dim' });
+    }
+  }
+
+  function researchTree(R, kind, unit) {
+    var matW = unit === 'ore' ? oreW : ingW;  // "50 Iron ore" / "50 Iron ingots"
+    if (R.active) TX(T('Running: ') + R.branches[R.type].name + ' ' + R.target, T('done in {0}', hrs(R.left)), 'busy');
+    R.branches.forEach(function (b, t) {
+      if (b.level >= b.stages) { TX(b.name, b.level + ' / ' + b.stages + ' — ' + T('done'), 'dim'); return; }
+      var cost = (b.cost || []).map(function (c) { return c.n + ' ' + ore(c.mat); }).join(' + ');
+      var price = (cost ? cost + ' + ' : '') + gold(b.gold);
+      var full = (b.cost || []).map(function (c) { return c.n + ' ' + matW(c.mat); }).join(' + ');
+      var hint = b.text + ' ' + T('Next: {0}.', b.effect) + ' ' + T('Costs {0}, takes {1} and one worker.', (full ? full + ' + ' : '') + gold(b.gold), hrs(R.hours)) +
+        (b.cost && b.cost.length ? ' ' + T('In stock: {0}.', b.cost.map(function (c) { return c.have + ' ' + ore(c.mat); }).join(', ')) : '');
+      var why = b.locked || (R.active ? T('A research is already running here.') : !b.enough ? T('Not enough {0} in stock.', T(unit)) : S.workers.free < 1 ? T('No free worker.') : money() < b.gold ? T('Not enough gold.') : '');
+      A(b.name + ' ' + (b.level + 1), price, 'research:' + kind + ':' + t, hint, { locked: why });
+    });
+  }
+  function pageResearchMining() { researchTree(S.researchMining, 'm', 'ore'); TX(T('Research done'), T('{0} of {1} (the manager needs all)', S.researchDone, S.researchAll), 'dim'); }
+  function pageResearchSmelting() { researchTree(S.researchSmelting, 's', 'ingots'); }
+
+  // button of one smelter
+  function pageSmelter(i) {
+    var X = S.smelting, w = S.workers, s = S.smelters[i];
+    if (!s.built) { TX(T('Research Smelter Slots to build this smelter.'), '', 'dim'); return; }
+    if (s.staffed) {
+      TX(T('Smelting {0}', ore(s.ore)) + (s.manager ? (S.manager && S.manager.hired ? T(' (manager)') : T(' (follow-up shift)')) : ''), T('{0} ingot(s)', s.made), 'busy');
+      TX(T('Next ingot / shift ends'), hrs(s.cycleLeft) + ' / ' + hrs(s.shiftLeft), 'busy');
+      A(T('Stop this smelter'), '', 'stop:' + i, T('The worker stops now and rests. Ore of the unfinished ingot goes back to the stock.'));
+    } else {
+      var have = [0, 1, 2, 3, 4, 5, 6];
+      var k = 'smelt' + i, so = pickVal(k, have, s.ore);
+      var enough = S.oreStock[so] >= X.orePerIngot;
+      A(T('Smelt: ') + '<span class="pick">' + ore(so) + '</span>', T('{0} ore', S.oreStock[so]) + ' · ' + gold(X.wage), 'shift:' + i + ':' + so,
+        T('A shift lasts {0}: {1} ore per ingot, one ingot every {2}, {3} % chance for a second ingot. Then the worker rests.', hrs(X.shiftHours), X.orePerIngot, hrs(X.cycleHours), X.double),
+        { pick: { key: k, values: have }, locked: !enough ? T('Not enough {0}.', oreW(so)) : w.free < 1 ? T('No free worker.') : money() < X.wage ? T('Not enough gold.') : '' });
+    }
+    A(T('Next shift automatically: {0}', onOff(s.renew)), '', 'renew:' + i + ':' + (s.renew ? 0 : 1),
+      T('When a shift ends, the next free worker starts another one on the same ore (paid from the company safe).'), { cls: s.renew ? 'good' : '' });
+  }
+
+  // stock board
+  function pageStock() { stockTable(false); }
+
+  // sell ledger
+  function pageSell() {
+    var D = S.delivery;
+    if (D.active) {
+      TX(T(D.loading ? 'Loading: {0} lot(s), {1}' : 'On the road: {0} lot(s), {1}', D.lots.length, gold(D.value)), T('back in {0}', hrs(D.left)), 'busy');
+      D.lots.forEach(function (l, i) { TX(T('Lot {0}: {1}', i + 1, D.lotSize + ' ' + (l.ingot ? ingW(l.mat) : oreW(l.mat))), gold(l.value), 'dim'); });
+      return;
+    }
+    var mats = [], o;
+    for (o = 0; o < 7; ++o) mats.push('o' + o);
+    for (o = 0; o < 7; ++o) mats.push('i' + o);
+    var sel = pickVal('lot', mats, 'o0'), ing = sel[0] === 'i', m = +sel.substr(1);
+    var stock = ing ? S.ingotStock[m] : S.oreStock[m];
+    A(T('Pack: ') + '<span class="pick">' + D.lotSize + ' ' + (ing ? ingW(m) : oreW(m)) + '</span>', T('{0} in stock', stock) + ' · ' + gold(ing ? S.ingotPrice[m] : S.orePrice[m]),
+      'lot:' + (ing ? 'i' : 'o') + ':' + m, T('Takes the lot out of the stock and puts it on the delivery shelf.'),
+      { pick: { key: 'lot', values: mats }, locked: D.lots.length >= D.maxLots ? T('The delivery is full ({0} lots).', D.maxLots) : stock < D.lotSize ? T('Not enough in stock.') : '' });
+    D.lots.forEach(function (l, i) {
+      A(T('Lot {0}: {1}', i + 1, D.lotSize + ' ' + (l.ingot ? ingW(l.mat) : oreW(l.mat))), gold(l.value) + ' · ' + T('unpack'), 'unlot:' + i, T('Puts the lot back into the stock.'), { key: 'lotrow' + i });
+    });
+    A(T('Send the delivery'), D.lots.length ? gold(D.value) + ' · ' + T('{0} wage', g(D.wage)) + ' · ' + hrs(D.hours) : '',
+      'send', T('{0} workers load the carts, drive to the buyers and bring the gold to the company safe.', D.workers),
+      { locked: !D.lots.length ? T('Pack at least one lot.') : S.workers.free < D.workers ? T('Needs {0} free workers.', D.workers) : money() < D.wage ? T('Not enough gold.') : '' });
+  }
+
+  // withdraw ledger
+  function pageWithdraw() {
+    var all = [], o;
+    for (o = 0; o < 7; ++o) all.push('o' + o);
+    for (o = 0; o < 7; ++o) all.push('i' + o);
+    var ws = pickVal('withdraw', all, 'o0'), wi = ws[0] === 'i', wm = +ws.substr(1), wst = wi ? S.ingotStock[wm] : S.oreStock[wm];
+    A(T('Take 50: ') + '<span class="pick">' + (wi ? ingW(wm) : oreW(wm)) + '</span>', T('{0} in stock', wst), 'withdraw:' + (wi ? 'i' : 'o') + ':' + wm + ':50',
+      T('Puts up to 50 into the output chest. Items can not be put back into the company stock.'),
+      { pick: { key: 'withdraw', values: all }, locked: wst <= 0 ? T('Nothing in stock.') : '' });
+  }
+
+  function onOff(v) { return v ? T('on') : T('off'); }
+  function pageManager() {
+    var G = S.manager;
+    if (!G.researched) {
+      TX(T('Research the manager first (mining research). It needs all other research: {0} of {1} done.', S.researchDone, S.researchAll), '', 'dim');
+      return;
+    }
+    if (!G.hired) {
+      A(T('Hire the manager'), gold(G.cost), 'mgrhire', T('The manager runs the jobs you switch on and pays from the company safe only.'), { locked: money() < G.cost ? T('Not enough gold.') : '' });
+      return;
+    }
+    var ores = []; for (var o = 0; o <= S.mining.maxRarity; ++o) ores.push(o);
+    A(T('Search mines: {0}', onOff(G.search)), '', 'mgr:search', T('Sends a free worker to search whenever a mine slot is empty and no found mine waits for miners.'), { cls: G.search ? 'good' : '' });
+    A(T('Search for: ') + '<span class="pick">' + ore(Math.min(G.searchOre, S.mining.maxRarity)) + '</span>', '', null, T('The ore the manager searches for.'),
+      { pick: { key: 'mgrSearch', values: ores, apply: function (v) { act('mgr:searchore:' + v); } } });
+    A(T('Work found mines: {0}', onOff(G.mining)), '', 'mgr:mining', T('Sends miners to every found mine.'), { cls: G.mining ? 'good' : '' });
+    A(T('Crew size: ') + '<span class="pick">' + G.workers + '</span>', '', null, T('1 or 3 workers per mine (at most the researched number).'),
+      { pick: { key: 'mgrWorkers', values: [1, 3], apply: function (v) { act('mgr:workers:' + v); } } });
+    A(T('Smelting: {0}', onOff(G.smelting)), '', 'mgr:smelting', T('Keeps every built smelter busy.'), { cls: G.smelting ? 'good' : '' });
+    A(T('Smelt: ') + '<span class="pick">' + (G.smeltOre < 0 ? T('best ore') : ore(G.smeltOre)) + '</span>', '', null, T('The ore the manager smelts.'),
+      { pick: { key: 'mgrSmelt', values: [-1, 0, 1, 2, 3, 4, 5, 6], apply: function (v) { act('mgr:smeltore:' + v); } } });
+    A(T('Selling: {0}', onOff(G.selling)), T('keeps {0} of each', G.reserve), 'mgr:selling', T('Packs and sends deliveries of everything above the reserve, ingots first.'), { cls: G.selling ? 'good' : '' });
+    TX(T('The manager pays from the company safe only. Research stays your job.'), '', 'dim');
+  }
+
+  // [title, page, size]  size: s = small window, m = medium, l = large
+  var STATIONS = {
+    overview: ['Company Overview', pageOverview, 'l'], workers: ['Workers', pageWorkers, 'm'], hire: ['Workers & Manager', pageHire, 'm'],
+    search: ['Mine Search', pageSearch, 's'],
+    mine0: ['Mine 1', function () { pageMine(0); }, 's'], mine1: ['Mine 2', function () { pageMine(1); }, 's'], mine2: ['Mine 3', function () { pageMine(2); }, 's'],
+    research: ['Mining Research', pageResearchMining, 'm'], smeltresearch: ['Smelting Research', pageResearchSmelting, 'm'],
+    smelter0: ['Smelter 1', function () { pageSmelter(0); }, 's'], smelter1: ['Smelter 2', function () { pageSmelter(1); }, 's'], smelter2: ['Smelter 3', function () { pageSmelter(2); }, 's'],
+    stock: ['Stock', pageStock, 's'], sell: ['Sales', pageSell, 'm'], withdraw: ['Withdraw', pageWithdraw, 's'],
+    buy: ['For Sale', pageBuy, 's']
+  };
+
+  // ---------------- rendering ----------------
+  function render(keepCursor) {
+    if (!S) return;
+    var list = document.getElementById('list');
+    var oldKey = keepCursor && rowsDef[cur] ? rowsDef[cur].key : null;
+    var w = S.workers;
+    var st = S.bought ? (STATIONS[tab] || STATIONS.overview) : STATIONS.buy;
+    document.getElementById('panel').className = 'size-' + st[2];
+    document.getElementById('title').textContent = T(st[0]);
+    document.getElementById('summary').innerHTML = !S.bought ? T('Your gold <b>{0}</b>', g(S.purse)) :
+      st[2] === 's' ? T('Safe <b>{0}</b> · free workers <b>{1}</b>', g(S.safe), w.free) :
+      T('Safe <b>{0}</b> gold · purse {1}<br>Workers <b>{2}</b> / {3} — ', g(S.safe), g(S.purse), w.total, w.slots) + workerLine();
+    document.getElementById('hintPick').innerHTML = '<b>&#8592;&#8594;</b> ' + T('change');
+    document.getElementById('hintDo').innerHTML = '<b>' + T('A</b> / Enter / click: do it');
+    document.getElementById('hintClose').innerHTML = '<b>' + T('B</b> / Esc / right click: close');
+    out = [];
+    st[1]();
+    list.innerHTML = ''; rowsEl = []; rowsDef = [];
+    out.forEach(function (r) {
+      var e;
+      if (r.type === 'h') { e = document.createElement('h2'); e.textContent = r.text; }
+      else if (r.type === 'html') { e = document.createElement('div'); e.innerHTML = r.html; }
+      else {
+        e = document.createElement('div');
+        var selectable = (r.action !== undefined && r.action !== null) || r.pick || r.local;
+        e.className = 'row ' + r.cls + (selectable ? ' act' : '') + (r.locked ? ' locked dim' : '');
+        e.innerHTML = '<span class="label">' + (selectable ? r.label : esc(r.label)) + '</span>' + (r.detail ? '<span class="detail">' + esc(r.detail) + '</span>' : '');
+        if (selectable) {
+          var idx = rowsDef.length;
+          rowsDef.push(r); rowsEl.push(e);
+          e.addEventListener('mousemove', function (ev) {
+            if (ev.clientX === mouseX && ev.clientY === mouseY) return;
+            mouseX = ev.clientX; mouseY = ev.clientY;
+            if (cur !== idx) setCursor(idx);
+          });
+          e.addEventListener('click', function () { setCursor(idx); accept(); });
+        }
+      }
+      list.appendChild(e);
+    });
+    var c = 0;
+    if (oldKey) rowsDef.forEach(function (r, i) { if (r.key === oldKey) c = i; });
+    setCursor(Math.min(c, Math.max(0, rowsDef.length - 1)), !keepCursor);
+    document.getElementById('hintPick').style.display = rowsDef.some(function (r) { return r.pick; }) ? '' : 'none';
+    document.getElementById('hintDo').style.display = rowsDef.length ? '' : 'none';
+    document.getElementById('hintMove').innerHTML = rowsDef.length ? '<b>&#8593;&#8595;</b> ' + T('choose') : '<b>&#8593;&#8595;</b> ' + T('scroll');
+  }
+
+  function setCursor(c, top) {
+    cur = c;
+    rowsEl.forEach(function (e, i) { e.classList.toggle('sel', i === c); });
+    var r = rowsDef[c], info = document.getElementById('info');
+    var txt = r ? esc(r.hint || '') + (r.locked ? ' <span class="why">' + esc(r.locked) + '</span>' : '') : '';
+    info.innerHTML = txt;
+    info.style.display = txt ? '' : 'none';
+    if (top && c === 0) document.getElementById('list').scrollTop = 0;
+    else if (rowsEl[c]) rowsEl[c].scrollIntoView({ block: 'nearest' });
+  }
+
+  function accept() {
+    var r = rowsDef[cur];
+    if (!r) return;
+    if (r.locked) { flash(); return; }
+    if (r.local) { r.local(); render(true); if (/\bopen\b/.test(rowsDef[cur] ? rowsDef[cur].cls : '')) revealFold(rowsEl[cur]); return; }
+    if (r.action) act(r.action);
+  }
+  // after folding a section out, scroll so its content comes into view (header stays visible)
+  function revealFold(el) {
+    if (!el) return;
+    var list = document.getElementById('list'), end = el, n = el.nextElementSibling;
+    while (n && !(n.classList && n.classList.contains('fold'))) { end = n; n = n.nextElementSibling; }
+    var lr = list.getBoundingClientRect(), below = end.getBoundingClientRect().bottom - lr.bottom;
+    if (below > 0) list.scrollTop += Math.min(below, el.getBoundingClientRect().top - lr.top);
+  }
+  function flash() {
+    var info = document.getElementById('info');
+    info.style.transition = 'none'; info.style.background = 'rgba(240,120,70,0.25)';
+    setTimeout(function () { info.style.transition = 'background 0.5s'; info.style.background = 'transparent'; }, 60);
+  }
+
+  function changePick(d) {
+    var r = rowsDef[cur];
+    if (!r || !r.pick) return;
+    var p = r.pick, v = p.values, i = v.indexOf(pick[p.key]);
+    if (i < 0) i = 0;
+    pick[p.key] = v[(i + d + v.length) % v.length];
+    if (p.apply) p.apply(pick[p.key]);
+    render(true);
+  }
+
+  // ---------------- called by the DLL ----------------
+  function update(state) {
+    S = state;
+    if (S.manager) { pick.mgrSearch = Math.min(S.manager.searchOre, S.mining.maxRarity); pick.mgrWorkers = S.manager.workers; pick.mgrSmelt = S.manager.smeltOre; }
+    if (document.getElementById('wrap').classList.contains('open')) render(true);
+  }
+  function openView(t) {
+    tab = STATIONS[t] ? t : 'overview';
+    document.getElementById('wrap').classList.add('open');
+    cur = 0;
+    render(false);
+  }
+  function closeView() { document.getElementById('wrap').classList.remove('open'); }
+  // keyboard, controller (d-pad / left stick, A, B) and mouse wheel all arrive here from the DLL
+  function nav(k) {
+    if (!document.getElementById('wrap').classList.contains('open')) return;
+    var n = rowsDef.length, list = document.getElementById('list');
+    var step = list.clientHeight * 0.25;
+    var atEnd = list.scrollTop + list.clientHeight >= list.scrollHeight - 2;
+    // long fold-out content below the last selectable row (or above the first) scrolls before the cursor wraps
+    if (k === 'up' || k === 'wheelup') { if (n && !(cur === 0 && list.scrollTop > 0)) setCursor((cur - 1 + n) % n); else list.scrollTop -= step; }
+    else if (k === 'down' || k === 'wheeldown') { if (n && !(cur === n - 1 && !atEnd)) setCursor((cur + 1) % n); else list.scrollTop += step; }
+    else if (k === 'left') changePick(-1);
+    else if (k === 'right') changePick(1);
+    else if (k === 'accept') accept();
+  }
+  // the DLL forwards the mouse wheel as nav(); the list must not scroll on its own as well
+  document.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
+  // a right click closes the view (the DLL also sees it)
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+</script>
+</body>
+</html>

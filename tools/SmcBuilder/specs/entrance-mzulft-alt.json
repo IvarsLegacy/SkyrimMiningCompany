@@ -1,0 +1,4 @@
+{"anchor":{"x":171000,"y":7250,"z":6120,"rotZ":135},"templateDoor":"055EF5","templateRadius":520,
+ "templateInclude":["Dwe","DwarvenOmniLight"],"templateExclude":["Bridge","Rubble"],
+ "door":"03DACF","remove":["03DAD0","03DAD5"],"atCoc":["04CDF3"],
+ "local":{"03DAEA":[400,-1050,-180,180],"04CDF2":[0,-900,20,180]}}

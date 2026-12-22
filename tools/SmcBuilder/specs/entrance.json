@@ -1,0 +1,191 @@
+{
+ "anchor": {
+  "x": 24051,
+  "y": -49783,
+  "z": 468,
+  "rotZ": 131
+ },
+ "door": "03DACF",
+ "remove": [
+  "03DAD0",
+  "03DAD5"
+ ],
+ "atCoc": [
+  "04CDF3"
+ ],
+ "doorBase": {
+  "plugin": "Skyrim.esm",
+  "base": "06597B"
+ },
+ "coc": [
+  0,
+  -220,
+  -44,
+  180
+ ],
+ "pieces": [
+  {
+   "name": "DLC2DweFacadeFreeExBg01",
+   "plugin": "Dragonborn.esm",
+   "base": "01DFFF",
+   "right": -0.4,
+   "fwd": 127.3,
+   "up": -2
+  },
+  {
+   "name": "CandleLanternwithCandle01",
+   "plugin": "Skyrim.esm",
+   "base": "02D847",
+   "right": 149.8,
+   "fwd": -50.8,
+   "up": 174.8,
+   "drz": 3.2652
+  },
+  {
+   "name": "CandleLanternwithCandle01",
+   "plugin": "Skyrim.esm",
+   "base": "02D847",
+   "right": -150.5,
+   "fwd": -49.7,
+   "up": 174.8,
+   "drz": 3.1652
+  },
+  {
+   "name": "DefaultCandleLight01NS",
+   "plugin": "Skyrim.esm",
+   "base": "088238",
+   "right": 148.9,
+   "fwd": -66.7,
+   "up": 191.9
+  },
+  {
+   "name": "DefaultCandleLight01NS",
+   "plugin": "Skyrim.esm",
+   "base": "088238",
+   "right": -150.6,
+   "fwd": -65.4,
+   "up": 191.9
+  }
+ ],
+ "local": {
+  "03DAEA": [
+   -250,
+   -150,
+   -93,
+   180
+  ],
+  "04CDF2": [
+   0,
+   -700,
+   -79,
+   180
+  ]
+ },
+ "scale": 0.7,
+ "npcPackagesFrom": {
+  "093C00": "093C04"
+ },
+ "delivery": {
+  "npcFrom": "005976",
+  "actors": [
+   "0B2284",
+   "0B2285"
+  ],
+  "packageFrom": "093BFE",
+  "table": "02E690",
+  "radius": 150,
+  "markerBase": {
+   "plugin": "Skyrim.esm",
+   "base": "0C4328"
+  },
+  "markers": [
+   [
+    -718,
+    460,
+    0,
+    270
+   ],
+   [
+    -718,
+    570,
+    0,
+    270
+   ]
+  ],
+  "bools": {
+   "1": false,
+   "3": false,
+   "4": false,
+   "5": true,
+   "6": true,
+   "7": false,
+   "31": true
+  },
+  "moveRefs": {
+   "0B223C": [
+    -660,
+    360,
+    0
+   ]
+  },
+  "anchorRadius": 200
+ },
+ "placeActors": [
+  {
+   "npc": "093C04",
+   "packages": [
+    "0B2287"
+   ],
+   "at": "0B2261"
+  }
+ ],
+ "health": {
+  "workerNpcs": [
+   "005976"
+  ],
+  "beds": [
+   "03383B",
+   "033863",
+   "033871",
+   "033855",
+   "03387F",
+   "033870",
+   "03387E",
+   "033839",
+   "033893",
+   "033862",
+   "033894",
+   "03383C",
+   "033854"
+  ],
+  "sleepFrom": "10FB3E",
+  "sandboxFrom": "014D91",
+  "av": "Variable09",
+  "hqCell": "005900",
+  "storeCell": "0B223D",
+  "medic": {
+   "npcFrom": "093C00",
+   "outfit": "0C2A5B",
+   "hq": [
+    352,
+    980,
+    256,
+    180
+   ],
+   "store": [
+    -335,
+    330,
+    -64,
+    0
+   ],
+   "visit": [
+    352,
+    980,
+    256
+   ],
+   "workAt": "033837",
+   "workRadius": 300,
+   "visitRadius": 120
+  }
+ }
+}

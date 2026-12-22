@@ -1,0 +1,11 @@
+{"anchor":{"x":24026,"y":-49795,"z":485,"rotZ":180},
+ "door":"03DACF","remove":["03DAD0","03DAD5"],"atCoc":["04CDF3"],
+ "doorBase":{"plugin":"Skyrim.esm","base":"06597B"},
+ "coc":[0,-220,0,180],
+ "pieces":[
+  {"name":"DLC2DweFacadeFreeExBg01","plugin":"Dragonborn.esm","base":"01DFFF","right":-0.4,"fwd":127.3,"up":-2},
+  {"name":"CandleLanternwithCandle01","plugin":"Skyrim.esm","base":"02D847","right":149.8,"fwd":-50.8,"up":174.8,"drz":3.2652},
+  {"name":"CandleLanternwithCandle01","plugin":"Skyrim.esm","base":"02D847","right":-150.5,"fwd":-49.7,"up":174.8,"drz":3.1652},
+  {"name":"DefaultCandleLight01NS","plugin":"Skyrim.esm","base":"088238","right":148.9,"fwd":-66.7,"up":191.9},
+  {"name":"DefaultCandleLight01NS","plugin":"Skyrim.esm","base":"088238","right":-150.6,"fwd":-65.4,"up":191.9}],
+ "local":{"03DAEA":[-330,-380,-85,180],"04CDF2":[0,-700,-120,180]}}
