@@ -90,6 +90,11 @@ namespace SMC::Papyrus
 		}
 
 		// test helper: n free workers become injured (kind 1) or sick (kind 2)
+		void DebugPageKey(RE::StaticFunctionTag*, RE::BSFixedString key)
+		{
+			UI::DebugPageKey(key.c_str());
+		}
+
 		void DebugPatients(RE::StaticFunctionTag*, std::int32_t kind, std::int32_t n)
 		{
 			SKSE::GetTaskInterface()->AddTask([kind, n] {
@@ -175,6 +180,7 @@ namespace SMC::Papyrus
 			vm->RegisterFunction("IsBought", "SMC_Native", IsBought);
 			vm->RegisterFunction("DebugAddStock", "SMC_Native", DebugAddStock);
 			vm->RegisterFunction("DebugSkip", "SMC_Native", DebugSkip);
+			vm->RegisterFunction("DebugPageKey", "SMC_Native", DebugPageKey);
 			vm->RegisterFunction("DebugMaxResearch", "SMC_Native", DebugMaxResearch);
 			vm->RegisterFunction("DebugPatients", "SMC_Native", DebugPatients);
 			vm->RegisterFunction("HasMenu", "SMC_Native", HasMenu);

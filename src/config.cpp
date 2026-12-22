@@ -1,4 +1,4 @@
-#include "config.h"
+﻿#include "config.h"
 #include "util.h"
 
 namespace SMC
@@ -126,11 +126,13 @@ namespace SMC
 			getD("health.sickdeathchance", c.sickDeathChance);
 			getD("health.contagionchance", c.contagionChance);
 			getB("ui.messageboxes", c.messageBoxes);
+			getI("ui.host", c.uiHost);
 		}
 
 		void Clamp(Config& c)
 		{
 			c.maxLots = std::clamp(c.maxLots, 1, 6);
+			c.uiHost = std::clamp(c.uiHost, 0, 1);
 			c.lotSize = std::max(c.lotSize, 1);
 			c.deliveryWorkers = std::clamp(c.deliveryWorkers, 1, 2);
 			c.restHours = std::max(c.restHours, 0.0);

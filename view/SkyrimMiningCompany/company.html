@@ -67,14 +67,14 @@
   .kpi .s { font-size: 1.4vh; color: #b3a68e; margin-top: 0.2vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kpi .bar { width: 100%; margin: 0.6vh 0 0; }
   .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7vw; margin: 0.4vh 1.6vw 0.6vh; }
-  .card { border: 1px solid rgba(214,174,112,0.18); border-left: 3px solid #5f5545; border-radius: 4px; padding: 0.7vh 0.7vw; background: rgba(255,255,255,0.025); min-height: 6.4vh; }
+  .card { border: 1px solid rgba(214,174,112,0.18); box-shadow: inset 3px 0 0 #5f5545; border-radius: 4px; padding: 0.7vh 0.7vw 0.7vh calc(0.7vw + 2px); background: rgba(255,255,255,0.025); min-height: 6.4vh; }
   .card .t { font-size: 1.45vh; color: #c9a36a; letter-spacing: 0.06em; text-transform: uppercase; display: flex; justify-content: space-between; }
   .card .t span { color: #8c826e; text-transform: none; letter-spacing: 0; }
   .card .m { font-size: 1.8vh; margin-top: 0.4vh; color: #e9e1cf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card .d { font-size: 1.45vh; color: #a89c84; margin-top: 0.2vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .card.busy { border-left-color: #f0c98b; } .card.busy .d { color: #f0c98b; }
-  .card.good { border-left-color: #9cc27a; } .card.good .d { color: #b9d99a; }
-  .card.warn { border-left-color: #e08a5a; } .card.warn .m, .card.warn .d { color: #f0a070; }
+  .card.busy { box-shadow: inset 3px 0 0 #f0c98b; } .card.busy .d { color: #f0c98b; }
+  .card.good { box-shadow: inset 3px 0 0 #9cc27a; } .card.good .d { color: #b9d99a; }
+  .card.warn { box-shadow: inset 3px 0 0 #e08a5a; } .card.warn .m, .card.warn .d { color: #f0a070; }
   .card.off { opacity: 0.45; }
   .row.fold .label::before { content: "\25B8  "; color: #c9a36a; }
   .row.fold.open .label::before { content: "\25BE  "; }
@@ -578,10 +578,28 @@
     else if (k === 'right') changePick(1);
     else if (k === 'accept') accept();
   }
-  // the DLL forwards the mouse wheel as nav(); the list must not scroll on its own as well
-  document.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
-  // a right click closes the view (the DLL also sees it)
+  // Prisma UI: the DLL forwards keyboard, mouse wheel and right click. Magelight UI (window.magelight exists): the page
+  // reads keyboard and mouse itself, only the controller still arrives from the DLL as nav().
+  function onMagelight() { return !!window.magelight; }
+  var KEYS = { 87: 'up', 38: 'up', 83: 'down', 40: 'down', 65: 'left', 37: 'left', 68: 'right', 39: 'right', 69: 'accept', 13: 'accept', 32: 'accept',
+              27: 'close', 9: 'close', 8: 'close' };  // Esc, Tab, Backspace close
+  var NAMES = { w: 87, arrowup: 38, s: 83, arrowdown: 40, a: 65, arrowleft: 37, d: 68, arrowright: 39, e: 69, enter: 13, ' ': 32, spacebar: 32,
+                escape: 27, esc: 27, tab: 9, backspace: 8 };
+  document.addEventListener('keydown', function (e) {
+    if (!onMagelight()) return;
+    var a = KEYS[e.keyCode] || KEYS[NAMES[String(e.key || '').toLowerCase()]];
+    if (!a) return;
+    e.preventDefault();
+    if (a === 'close') act('close'); else nav(a);
+  });
+  // the list must not scroll on its own: the wheel moves the cursor
+  document.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    if (onMagelight() && e.deltaY) nav(e.deltaY < 0 ? 'wheelup' : 'wheeldown');
+  }, { passive: false });
+  // a right click closes the view (Prisma UI: the DLL sees it)
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  document.addEventListener('mousedown', function (e) { if (onMagelight() && e.button === 2) { e.preventDefault(); act('close'); } });
 </script>
 </body>
 </html>

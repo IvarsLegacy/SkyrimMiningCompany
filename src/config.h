@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 // Tunable values (SKSE\Plugins\SkyrimMiningCompany.ini). Defaults = the last Papyrus state, or the Balance-v1 design
 // values where the old scripts were broken / outdated (see docs\PLAN.md). Values marked "proposal" were open in the
 // design notes and are only suggestions.
@@ -72,6 +72,7 @@ namespace SMC
 
 		// UI
 		bool messageBoxes = false;       // important events as message boxes instead of notifications
+		int  uiHost = 0;                 // company view: 0 Prisma UI first, 1 Magelight UI first (the other one is the fallback)
 
 		static constexpr const char* kMatKey[7] = { "iron", "corundum", "quicksilver", "moonstone", "orichalcum", "malachite", "ebony" };
 

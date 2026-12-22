@@ -7,7 +7,7 @@ Function Open(String page) Global Native
 Function Tick() Global Native
 Bool Function IsBought() Global Native
 Int Function PurchasePrice() Global Native
-; True when Prisma UI is installed and the company view is ready
+; True when Prisma UI or Magelight UI is installed and the company view is ready
 Bool Function HasMenu() Global Native
 ; pays the purchase price (company safe, then purse), gives the key and removes the sign
 Bool Function BuyCompany() Global Native
@@ -17,6 +17,8 @@ Function OpenAt(String page, ObjectReference akRef) Global Native
 Function DebugAddStock(Int material, Int n, Bool ingot) Global Native
 ; test helper: the company acts as if `hours` had passed
 Function DebugSkip(Float hours) Global Native
+; test: a keydown on the company page ("ArrowDown", "Enter", "Escape" ...)
+Function DebugPageKey(String key) Global Native
 ; test helper: all normal research stages done
 Function DebugMaxResearch() Global Native
 

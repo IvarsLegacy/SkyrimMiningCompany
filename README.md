@@ -1,22 +1,32 @@
 # Skyrim Mining Company
 
-Source code of **Skyrim Mining Company 2.0** for Skyrim Special Edition / Anniversary Edition:
+Source code of **Skyrim Mining Company 2.1** for Skyrim Special Edition / Anniversary Edition:
 buy a mining company near Riverwood, hire workers, search for mines, mine and smelt ore, research better
 methods and sell your goods for gold.
 
 Copyright (C) 2026 LencevioX. Released under the GNU General Public License v3.0 (see `LICENSE`).
 The SKSE plugin is built with [CommonLibSSE-NG](https://github.com/alandtse/CommonLibSSE-NG) (GPL-3.0).
+`src/MagelightUI_API.h` is the API header of [Magelight UI](https://github.com/Severause/MagelightUI) by Severause,
+unchanged, under the MIT License (`src/MagelightUI_LICENSE.txt`).
 
 ## Contents
 
 | Folder | What |
 |---|---|
-| `src/` | SKSE plugin (C++23): company simulation, co-save, workers and AI packages, Prisma UI bridge, MCM settings |
-| `view/SkyrimMiningCompany/company.html` | Prisma UI company windows |
+| `src/` | SKSE plugin (C++23): company simulation, co-save, workers and AI packages, Prisma UI and Magelight UI bridge, MCM settings |
+| `view/SkyrimMiningCompany/company.html` | Company windows (one page for Prisma UI and Magelight UI) |
 | `scripts/source/` | Papyrus scripts (activators, MCM, native bindings `SMC_Native`) |
 | `tools/SmcBuilder/` | Plugin builder (C#, [Mutagen](https://github.com/Mutagen-Modding/Mutagen)): builds `SMC.esp` from `esp/source/SMC.esp` and the specs |
 | `tools/package.ps1` | Builds the release archive |
 | `dist/SkyrimMiningCompany.ini` | Default values |
+
+## Company windows
+
+The windows run on Prisma UI or Magelight UI, whichever is installed (Prisma UI first; `[UI] Host = 1` in
+`SkyrimMiningCompany.ini` puts Magelight UI first). Both load the same page from
+`Data/PrismaUI/views/SkyrimMiningCompany/company.html`. With Prisma UI the plugin forwards keyboard, mouse wheel
+and controller to the page; with Magelight UI the page reads keyboard and mouse itself and the plugin forwards
+only the controller.
 
 ## Building
 

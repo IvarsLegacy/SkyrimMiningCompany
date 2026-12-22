@@ -1,6 +1,6 @@
 # Skyrim Mining Company 2.0 - builds the release archive (mod-manager layout: the archive root is Data).
 # Output: dist\release\SkyrimMiningCompany-<version>.zip. Reads only; nothing in the game folder is changed.
-param([string]$Version = '2.0.0', [string]$Data = 'C:\Steam\steamapps\common\Skyrim Special Edition\Data')
+param([string]$Version = '2.1.0', [string]$Data = 'C:\Steam\steamapps\common\Skyrim Special Edition\Data')
 
 $ErrorActionPreference = 'Stop'
 $proj = Split-Path $PSScriptRoot -Parent

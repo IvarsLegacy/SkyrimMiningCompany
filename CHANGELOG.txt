@@ -1,0 +1,13 @@
+Skyrim Mining Company - Changelog
+=================================
+
+2.1.0
+- New: the company windows now also work with Magelight UI. You need Prisma UI or Magelight UI - one of the two is enough.
+- New: INI setting [UI] Host in SkyrimMiningCompany.ini (0 = Prisma UI first, 1 = Magelight UI first). With both installed the mod uses Prisma UI unless you set Host = 1.
+- Changed: the coloured edge of the cards in the company windows is drawn in a way both frameworks show correctly. It looks the same as before.
+- Credits: Magelight UI API header by Severause (MIT license, included in the source).
+- Updating from 2.0: just install over it. No changes to SMC.esp, 2.0 saves keep working.
+
+2.0.0
+- Complete rebuild: all company logic runs in an SKSE plugin, every ledger and board opens a company window (Prisma UI).
+- Health system: workers can come back injured or sick, the company medic and meals help them heal.

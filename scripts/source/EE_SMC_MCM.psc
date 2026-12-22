@@ -1,5 +1,5 @@
 Scriptname EE_SMC_MCM extends SKI_ConfigBase
-{Skyrim Mining Company 2.0: the company runs in SkyrimMiningCompany.dll; its overview is a Prisma UI menu.
+{Skyrim Mining Company 2.1: the company runs in SkyrimMiningCompany.dll; its overview is a Prisma UI menu.
 The value options come from the DLL (SMC_Native.Setting*), so this script never needs to know them.}
 
 Int optOpen
@@ -53,7 +53,7 @@ Event OnPageReset(String a_page)
 	Int page = PageIndex(a_page)
 	SetCursorFillMode(TOP_TO_BOTTOM)
 	If page == 0
-		AddHeaderOption("Skyrim Mining Company 2.0", 0)
+		AddHeaderOption("Skyrim Mining Company 2.1", 0)
 		optOpen = AddTextOption("Company overview", "Open", 0)
 		AddEmptyOption()
 		AddHeaderOption("Options", 0)
@@ -192,7 +192,7 @@ EndEvent
 
 Event OnOptionHighlight(Int a_option)
 	If a_option == optOpen
-		SetInfoText("Shows everything the company does (Prisma UI), after the journal menu is closed.")
+		SetInfoText("Shows everything the company does (Prisma UI or Magelight UI), after the journal menu is closed.")
 	ElseIf a_option == optReset
 		SetInfoText("Every value changed here goes back to SkyrimMiningCompany.ini. Changes are kept in SkyrimMiningCompany_User.ini, for all saves.")
 	Else

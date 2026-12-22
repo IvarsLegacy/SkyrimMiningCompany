@@ -1,4 +1,4 @@
-// Skyrim Mining Company - company state as JSON for the Prisma view.
+// Skyrim Mining Company - company state as JSON for the company view (Prisma UI / Magelight UI).
 #include "company.h"
 #include "config.h"
 #include "research.h"

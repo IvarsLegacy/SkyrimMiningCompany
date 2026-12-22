@@ -1,8 +1,12 @@
-// Skyrim Mining Company - Prisma UI view. The page draws everything from the state JSON and keeps its own cursor; the
-// DLL forwards navigation input (keyboard, controller, mouse wheel) as nav("...") calls and executes the actions the
-// page reports through smcAction("verb:arg:arg").
+// Skyrim Mining Company - company view, shown by Prisma UI or Magelight UI (same page, Data\PrismaUI\views\SkyrimMiningCompany).
+// The page draws everything from the state JSON and keeps its own cursor; the page reports actions through
+// smcAction("verb:arg:arg"). Prisma UI: the DLL forwards keyboard, controller and mouse wheel as nav("...") calls.
+// Magelight UI: the page gets keyboard, wheel and Escape itself (it captures Escape), the DLL forwards only the controller.
+// Which host: Prisma UI first, Magelight UI when Prisma UI is missing; [UI] Host = 1 turns the order round.
 #include "ui.h"
 #include "PrismaUI_API.h"
+#include "MagelightUI_API.h"
+#include "config.h"
 #include "company.h"
 #include "research.h"
 #include "util.h"
@@ -13,6 +17,11 @@ namespace SMC::UI
 	{
 		PRISMA_UI_API::IVPrismaUI1* g_prisma = nullptr;
 		PrismaView                  g_view = 0;
+		// Magelight UI: used only when Prisma UI is not (see Init)
+		namespace ML = MAGELIGHT_API;
+		const ML::MagelightApi4* g_ml = nullptr;
+		ML::ModId                g_mlMod = 0;
+		ML::ViewId               g_mlView = 0;
 		std::atomic_bool            g_ready{ false };
 		std::atomic_bool            g_open{ false };
 		std::atomic_bool            g_refreshQueued{ false };
@@ -51,6 +60,7 @@ namespace SMC::UI
 		void Invoke(const std::string& js)
 		{
 			if (g_prisma && g_view) g_prisma->Invoke(g_view, js.c_str());
+			else if (g_ml && g_mlView) g_ml->InvokeJS(g_mlView, js.c_str());
 		}
 
 		void Send()
@@ -62,10 +72,13 @@ namespace SMC::UI
 		void Close()
 		{
 			if (!g_open.exchange(false)) return;
+			Invoke("closeView();");
 			if (g_prisma && g_view) {
-				Invoke("closeView();");
 				g_prisma->Unfocus(g_view);
 				g_prisma->Hide(g_view);
+			} else if (g_ml && g_mlView) {
+				g_ml->ReleaseUIMode(g_mlMod);
+				g_ml->ShowView(g_mlView, false);
 			}
 		}
 
@@ -183,6 +196,7 @@ namespace SMC::UI
 					}
 					auto b = e->AsButtonEvent();
 					if (!b || !b->IsDown()) continue;
+					if (g_ml && b->GetDevice() != RE::INPUT_DEVICE::kGamepad) continue;  // Magelight: the page has keyboard and mouse
 					auto code = b->GetIDCode();
 					const char* act = nullptr;
 					switch (b->GetDevice()) {
@@ -220,23 +234,103 @@ namespace SMC::UI
 		};
 	}
 
+	namespace
+	{
+		// Magelight calls page listeners on its render thread inside the frame: copy the text and run the action on the
+		// game thread through Magelight's own PostGameTask (SKSE's AddTask from there can hang)
+		void MlAction(ML::ViewId, const char* arg, void*)
+		{
+			auto text = new std::string(arg ? arg : "");
+			if (g_ml->PostGameTask([](void* u) { std::unique_ptr<std::string> s(static_cast<std::string*>(u)); Execute(*s); }, text) != ML::Result::Ok)
+				delete text;
+		}
+
+		void MlEvent(const ML::EventData* e, void*)  // game thread (callbackThread GameThread)
+		{
+			if (!e || e->view != g_mlView) return;
+			if (e->type == ML::Event::ViewDomReady) { g_ready = true; logger::info("company view ready (Magelight UI)"); }
+			else if (e->type == ML::Event::ViewLoadFailed) logger::error("Magelight UI could not load the company view: {}", e->detail ? e->detail : "");
+			else if (e->type == ML::Event::UIModeExited && g_open) {  // a load screen or the host ended it: close like our own close
+				g_open = false;
+				Invoke("closeView();");
+				g_ml->ShowView(g_mlView, false);
+			}
+		}
+
+		bool InitPrisma()
+		{
+			g_prisma = static_cast<PRISMA_UI_API::IVPrismaUI1*>(PRISMA_UI_API::RequestPluginAPI(PRISMA_UI_API::InterfaceVersion::V1));
+			if (!g_prisma) return false;
+			g_view = g_prisma->CreateView("SkyrimMiningCompany/company.html", OnDomReady);
+			g_prisma->Hide(g_view);
+			g_prisma->RegisterJSListener(g_view, "smcAction", OnAction);
+			logger::info("company view runs on Prisma UI");
+			return true;
+		}
+
+		bool InitMagelight()
+		{
+			g_ml = ML::RequestApi4();
+			if (!g_ml) return false;
+			if (g_ml->hostVersionNumber < ML::PackVersion(1, 0, 0)) {
+				logger::warn("Magelight UI {} is too old for the company view (needs 1.0.0)", g_ml->hostVersion);
+				g_ml = nullptr;
+				return false;
+			}
+			ML::ModDesc md{};
+			md.size = sizeof(md);
+			md.modId = "SkyrimMiningCompany";
+			md.displayName = "Skyrim Mining Company";
+			md.modVersion = ML::PackVersion(2, 1, 0);
+			md.minHostVersion = ML::PackVersion(1, 0, 0);
+			md.callbackThread = ML::CallbackThread::GameThread;
+			md.onEvent = MlEvent;
+			if (g_ml->RegisterMod(&md, &g_mlMod) != ML::Result::Ok) {
+				logger::warn("Magelight UI did not register Skyrim Mining Company");
+				g_ml = nullptr;
+				return false;
+			}
+			// one page for both hosts: Magelight gets the absolute path of the page in Prisma UI's folder
+			wchar_t exe[MAX_PATH]{};
+			GetModuleFileNameW(nullptr, exe, MAX_PATH);
+			const auto page = (std::filesystem::path(exe).parent_path() / L"Data" / L"PrismaUI" / L"views" / L"SkyrimMiningCompany" / L"company.html").u8string();
+			ML::ViewDesc vd{};
+			vd.size = sizeof(vd);
+			vd.name = "company";
+			vd.htmlPath = reinterpret_cast<const char*>(page.c_str());
+			vd.fullscreen = true;
+			vd.startVisible = false;
+			vd.layer = ML::Layer::Panel;
+			if (const auto r = g_ml->CreateViewEx(g_mlMod, &vd, &g_mlView); r != ML::Result::Ok) {
+				logger::error("Magelight UI could not create the company view (result {}): {}", static_cast<int>(r),
+					g_ml->GetLastErrorMessage ? g_ml->GetLastErrorMessage(g_mlMod) : "");
+				g_ml->UnregisterMod(g_mlMod);
+				g_ml = nullptr;
+				g_mlView = 0;
+				return false;
+			}
+			g_ml->RegisterJSListenerEx(g_mlView, "smcAction", MlAction, nullptr);
+			g_ml->SetEscapeCapture(g_mlView, true);  // Escape goes to the page, which closes the view as with Prisma UI
+			logger::info("company view runs on Magelight UI {}", g_ml->hostVersion);
+			return true;
+		}
+	}
+
 	void Init()
 	{
-		g_prisma = static_cast<PRISMA_UI_API::IVPrismaUI1*>(PRISMA_UI_API::RequestPluginAPI(PRISMA_UI_API::InterfaceVersion::V1));
-		if (!g_prisma) {
-			logger::info("Prisma UI not installed - activators show a status message instead of the company view");
+		const bool magelightFirst = Cfg().uiHost == 1;
+		const bool ok = magelightFirst ? (InitMagelight() || InitPrisma()) : (InitPrisma() || InitMagelight());
+		if (!ok) {
+			logger::info("neither Prisma UI nor Magelight UI is installed - activators show a status message instead of the company view");
 			return;
 		}
-		g_view = g_prisma->CreateView("SkyrimMiningCompany/company.html", OnDomReady);
-		g_prisma->Hide(g_view);
-		g_prisma->RegisterJSListener(g_view, "smcAction", OnAction);
 		static MenuClosed closed;
 		if (auto ui = RE::UI::GetSingleton()) ui->AddEventSink<RE::MenuOpenCloseEvent>(&closed);
 		static Input input;
 		if (auto mgr = RE::BSInputDeviceManager::GetSingleton()) mgr->AddEventSink(&input);
 	}
 
-	bool Available() { return g_prisma && g_view && g_ready; }
+	bool Available() { return ((g_prisma && g_view) || (g_ml && g_mlView)) && g_ready; }
 	bool IsOpen() { return g_open; }
 
 	void Open(const std::string& tab)
@@ -260,8 +354,18 @@ namespace SMC::UI
 			g_open = true;
 			Invoke("update(" + StateJson() + ");");
 			Invoke(std::format("openView('{}');", tab));
-			g_prisma->Show(g_view);
-			g_prisma->Focus(g_view, true);
+			if (g_prisma) {
+				g_prisma->Show(g_view);
+				g_prisma->Focus(g_view, true);
+			} else {
+				g_ml->ShowView(g_mlView, true);
+				if (const auto r = g_ml->RequestUIMode(g_mlView, ML::kUIModeFlagPause); r != ML::Result::Ok) {  // paused, as with Prisma UI
+					logger::warn("Magelight UI refused the company view (result {}): another page holds the UI", static_cast<int>(r));
+					g_open = false;
+					g_ml->ShowView(g_mlView, false);
+					Notify("Another menu is open - close it first.");
+				}
+			}
 		});
 	}
 
@@ -274,6 +378,14 @@ namespace SMC::UI
 		});
 	}
 
+	void DebugPageKey(const std::string& key)
+	{
+		std::string k;
+		for (char ch : key) if (std::isalnum(static_cast<unsigned char>(ch))) k += ch;
+		logger::info("debug: page key {}", k);
+		Invoke("document.dispatchEvent(new KeyboardEvent('keydown', { key: '" + k + "', bubbles: true }));");
+	}
+
 	std::string StatusText()
 	{
 		auto& c = Company::Get();
@@ -282,7 +394,7 @@ namespace SMC::UI
 			c.total, c.slots, c.Free(), c.Resting(), c.Searching(), c.Mining(), c.Smelting(), c.Researching(), c.DeliveryWorkers());
 		s += "\nStock (ore / ingots):\n";
 		for (int o = 0; o < 7; ++o) s += std::format("{}: {} / {}\n", OreName(o), c.oreStock[o], c.ingotStock[o]);
-		s += "\nPrisma UI is needed for the company menus.";
+		s += "\nPrisma UI or Magelight UI is needed for the company menus.";
 		return s;
 	}
 }
