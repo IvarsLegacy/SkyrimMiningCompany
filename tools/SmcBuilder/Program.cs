@@ -22,6 +22,22 @@ if (args.Length >= 4 && args[0] == "--edid")
         Console.WriteLine($"{r.FormKey.ID:X6} {r.GetType().Name.Replace("BinaryOverlay", "")} {r.EditorID}");
     return 0;
 }
+// dump mode: SmcBuilder --script <Data> <plugin> <script> - records carrying the script, and placed refs of those bases
+if (args.Length >= 4 && args[0] == "--script")
+{
+    var m = SkyrimMod.CreateFromBinaryOverlay(Path.Combine(args[1], args[2]), SkyrimRelease.SkyrimSE);
+    var bases = new HashSet<FormKey>();
+    foreach (var r in m.EnumerateMajorRecords().OfType<IHaveVirtualMachineAdapterGetter>())
+        if (r.VirtualMachineAdapter?.Scripts.Any(s => string.Equals(s.Name, args[3], StringComparison.OrdinalIgnoreCase)) == true)
+        {
+            var g = (IMajorRecordGetter)r; bases.Add(g.FormKey);
+            Console.WriteLine($"{g.FormKey} {g.GetType().Name.Replace("BinaryOverlay", "")} {g.EditorID}");
+        }
+    foreach (var c in m.EnumerateMajorRecordContexts<IPlacedObject, IPlacedObjectGetter>(m.ToImmutableLinkCache()))
+        if (bases.Contains(c.Record.Base.FormKey))
+            Console.WriteLine($"  ref {c.Record.FormKey} pos={c.Record.Placement?.Position} cell={(c.Parent?.Record as IMajorRecordGetter)?.FormKey} {(c.Parent?.Record as IMajorRecordGetter)?.EditorID}");
+    return 0;
+}
 // dump mode: SmcBuilder --markers <Data> <plugin> - lists placed map markers (name, type, flags, position, cell)
 if (args.Length >= 3 && args[0] == "--markers")
 {
