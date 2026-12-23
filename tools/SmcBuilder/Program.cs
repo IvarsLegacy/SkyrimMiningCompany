@@ -434,6 +434,23 @@ if (spec?["health"] is JsonObject he)
     report.Add($"health: medic npc {medic.FormKey.ID:X6} (copy of {src.EditorID}), actor {ach.FormKey.ID:X6}, hq marker {hqM.FormKey.ID:X6}, store marker {stM.FormKey.ID:X6}, visit marker {visit.FormKey.ID:X6}, packages visit {pVisit.FormKey.ID:X6} / work {pWork.FormKey.ID:X6}");
 }
 
+// ---- 2f. own script names (23.12.): "renameScripts": {"<old>": "<new>"}. EE_forsale is shared with My Little Shop and
+// The Booksmith (same original author); shipping a changed EE_forsale.pex hijacked their for-sale signs.
+if (spec?["renameScripts"] is JsonObject rs)
+{
+    foreach (var r in mod.EnumerateMajorRecords().OfType<IHaveVirtualMachineAdapter>())
+    {
+        if (r.VirtualMachineAdapter is not { } vm) continue;
+        foreach (var s in vm.Scripts)
+            foreach (var (from, to) in rs)
+                if (string.Equals(s.Name, from, StringComparison.OrdinalIgnoreCase))
+                {
+                    report.Add($"script rename: {((IMajorRecordGetter)r).FormKey.ID:X6} {((IMajorRecordGetter)r).EditorID} {s.Name} -> {to}");
+                    s.Name = to!.GetValue<string>();
+                }
+    }
+}
+
 // ---- 3. remap all links, write, patch headers ----
 var ownSet = own.ToHashSet();
 foreach (var dead in mod.EnumerateMajorRecords().SelectMany(r => r.EnumerateFormLinks()).Select(l => l.FormKey)

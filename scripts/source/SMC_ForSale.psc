@@ -1,5 +1,5 @@
-Scriptname EE_forsale extends ObjectReference
-{Skyrim Mining Company 2.0: for sale sign. Price and purchase: SkyrimMiningCompany.dll (ini: [Company] PurchasePrice).}
+Scriptname SMC_ForSale extends ObjectReference
+{Skyrim Mining Company: for sale sign (own script name since 2.1.1; EE_forsale is shared with other mods of the original author). Price and purchase: SkyrimMiningCompany.dll.}
 
 Key Property HouseKey01 Auto
 MiscObject Property Gold001 Auto

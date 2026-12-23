@@ -1,6 +1,10 @@
 Skyrim Mining Company - Changelog
 =================================
 
+2.1.1
+- Fixed: with My Little Shop or The Booksmith installed, their for-sale sign opened the Skyrim Mining Company purchase. The company sign now uses its own script (SMC_ForSale) and SMC no longer ships EE_forsale.pex, which belongs to those mods.
+- Updating: install over 2.1.0 with your mod manager. If you installed by hand, delete Data\Scripts\EE_forsale.pex only if it came from Skyrim Mining Company, then reinstall My Little Shop / The Booksmith so their own EE_forsale.pex is back.
+
 2.1.0
 - New: the company windows now also work with Magelight UI. You need Prisma UI or Magelight UI - one of the two is enough.
 - New: INI setting [UI] Host in SkyrimMiningCompany.ini (0 = Prisma UI first, 1 = Magelight UI first). With both installed the mod uses Prisma UI unless you set Host = 1.

@@ -281,7 +281,7 @@ namespace SMC::UI
 			md.size = sizeof(md);
 			md.modId = "SkyrimMiningCompany";
 			md.displayName = "Skyrim Mining Company";
-			md.modVersion = ML::PackVersion(2, 1, 0);
+			md.modVersion = ML::PackVersion(2, 1, 1);
 			md.minHostVersion = ML::PackVersion(1, 0, 0);
 			md.callbackThread = ML::CallbackThread::GameThread;
 			md.onEvent = MlEvent;
