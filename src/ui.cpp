@@ -9,6 +9,7 @@
 #include "config.h"
 #include "company.h"
 #include "research.h"
+#include "trade.h"
 #include "util.h"
 
 namespace SMC::UI
@@ -123,6 +124,9 @@ namespace SMC::UI
 			else if (v == "meals") c.OrderMeals();
 			else if (v == "medicine") c.OrderMedicine();
 			else if (v == "medic") c.HireMedic();
+			else if (v == "shopbuy") { if (Trade::Buy(n(1))) c.Advance(); }
+			else if (v == "shopmat") Trade::SetMaterial(n(1), n(2));
+			else if (v == "shopsupply") Trade::SetSupply(n(1), n(2) != 0);
 			else if (v == "mgr" && c.manager.hired) {
 				auto& m = c.manager;
 				const std::string& what = a.size() > 1 ? a[1] : "";
@@ -281,7 +285,7 @@ namespace SMC::UI
 			md.size = sizeof(md);
 			md.modId = "SkyrimMiningCompany";
 			md.displayName = "Skyrim Mining Company";
-			md.modVersion = ML::PackVersion(2, 1, 1);
+			md.modVersion = ML::PackVersion(2, 2, 0);
 			md.minHostVersion = ML::PackVersion(1, 0, 0);
 			md.callbackThread = ML::CallbackThread::GameThread;
 			md.onEvent = MlEvent;
@@ -342,7 +346,9 @@ namespace SMC::UI
 				return;
 			}
 			c.Advance();
-			if (!c.companyBought && tab != "buy") {
+			const bool tradeTab = tab == "shops" || tab == "achievements" || tab.starts_with("shop");
+			if (tradeTab && !Trade::Enabled()) return;
+			if (!c.companyBought && tab != "buy" && !tab.starts_with("shop")) {
 				Notify("The Skyrim Mining Company is not yours yet - buy it at the sign in front of the headquarters.");
 				return;
 			}

@@ -19,6 +19,8 @@ Function DebugAddStock(Int material, Int n, Bool ingot) Global Native
 Function DebugSkip(Float hours) Global Native
 ; test: a keydown on the company page ("ArrowDown", "Enter", "Escape" ...)
 Function DebugPageKey(String key) Global Native
+; test helper (add-on SMC_Trade.esp): shop s (0..4) is owned and has sold n goods
+Function DebugShop(Int s, Int n) Global Native
 ; test helper: all normal research stages done
 Function DebugMaxResearch() Global Native
 

@@ -1,8 +1,8 @@
 set_xmakever('3.0.1')
-includes('lib/commonlibsse-ng')
+includes('../ETHOS/lib/commonlibsse-ng')
 
 set_project('SkyrimMiningCompany')
-set_version('2.1.1')
+set_version('2.2.0')
 set_license('GPL-3.0')
 
 set_languages('c++23')

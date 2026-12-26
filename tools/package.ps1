@@ -1,10 +1,10 @@
 # Skyrim Mining Company 2.0 - builds the release archive (mod-manager layout: the archive root is Data).
 # Output: dist\release\SkyrimMiningCompany-<version>.zip. Reads only; nothing in the game folder is changed.
-param([string]$Version = '2.1.1', [string]$Data = 'C:\Steam\steamapps\common\Skyrim Special Edition\Data')
+param([string]$Version = '2.2.0')
 
 $ErrorActionPreference = 'Stop'
 $proj = Split-Path $PSScriptRoot -Parent
-$data = $Data   # game Data folder with the mod's meshes/textures installed
+$data = 'C:\Steam\steamapps\common\Skyrim Special Edition\Data'
 $stage = "$proj\dist\release\stage"
 $zip = "$proj\dist\release\SkyrimMiningCompany-$Version.zip"
 
@@ -23,6 +23,7 @@ Put "$proj\build\windows\x64\release\SkyrimMiningCompany.dll" 'SKSE\Plugins\Skyr
 Put "$proj\dist\SkyrimMiningCompany.ini" 'SKSE\Plugins\SkyrimMiningCompany.ini'
 Put "$proj\view\SkyrimMiningCompany\company.html" 'PrismaUI\views\SkyrimMiningCompany\company.html'
 Put "$proj\dist\SMC.esp" 'SMC.esp'
+Put "$proj\dist\SMC_Trade.esp" 'SMC_Trade.esp'   # optional add-on Trade & Achievements (tools\TradeBuilder)
 
 # scripts: the 2.0 replacements + the one original script the ESP still needs unchanged
 foreach ($p in Get-ChildItem "$proj\build\scripts\*.pex") { Put $p.FullName "Scripts\$($p.Name)" }

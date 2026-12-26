@@ -1,0 +1,191 @@
+{
+ "comment": "SMC_Trade.esp (add-on Trade & Achievements). Shop doors: x, y = door position in Tamriel, rotZ = door forward (degrees, away from the road into the house). Heights come from Skyrim.esm terrain (tam.npz); tune in game.",
+ "interiorTemplate": "01DB4E",
+ "interiorFrontDoor": "01DB63",
+ "interiorBackDoor": "06181C",
+ "shops": [
+  {
+   "id": 0,
+   "edid": "SMC_ShopWhiterun",
+   "name": "Whiterun Weaponsmith",
+   "x": 28385,
+   "y": -16016,
+   "rotZ": 345,
+   "z": -4588.6,
+   "zSign": -4504.7,
+   "zMarker": -4520.9,
+   "zLanding": -4515.8
+  },
+  {
+   "id": 1,
+   "edid": "SMC_ShopWindhelm",
+   "name": "Windhelm Armorer",
+   "x": 147287,
+   "y": 35690,
+   "rotZ": 270,
+   "z": -13608.6,
+   "zSign": -13593.1,
+   "zMarker": -13547.8,
+   "zLanding": -13612.7
+  },
+  {
+   "id": 2,
+   "edid": "SMC_ShopSolitude",
+   "name": "Solitude Shieldwright",
+   "x": -55486,
+   "y": 109728,
+   "rotZ": 195,
+   "z": -13519.5,
+   "zSign": -13403.3,
+   "zMarker": -13383.3,
+   "zLanding": -13519.3
+  },
+  {
+   "id": 3,
+   "edid": "SMC_ShopMarkarth",
+   "name": "Markarth Helmsmith",
+   "x": -147114,
+   "y": 13141,
+   "rotZ": 210,
+   "z": -6940.4,
+   "zSign": -6908.8,
+   "zMarker": -6945.1,
+   "zLanding": -6944.0
+  },
+  {
+   "id": 4,
+   "edid": "SMC_ShopRiften",
+   "name": "Riften Gauntlets & Boots",
+   "x": 165263,
+   "y": -69233,
+   "rotZ": 120,
+   "z": 8073.9,
+   "zSign": 8067.8,
+   "zMarker": 8096.2,
+   "zLanding": 8078.4
+  }
+ ],
+ "workers": [
+  [
+   -60,
+   80,
+   64,
+   180
+  ],
+  [
+   -170,
+   -210,
+   64,
+   270
+  ],
+  [
+   -300,
+   -385,
+   64,
+   270
+  ],
+  [
+   90,
+   -300,
+   64,
+   0
+  ]
+ ],
+ "interiorLedger": [
+  -40,
+  30,
+  142,
+  180
+ ],
+ "interiorProps": [
+  {
+   "base": "01A2AD",
+   "plugin": "Skyrim.esm",
+   "name": "anvil",
+   "p": [
+    -270,
+    -210,
+    64,
+    90
+   ]
+  },
+  {
+   "base": "0D932F",
+   "plugin": "Skyrim.esm",
+   "name": "workbench",
+   "p": [
+    -385,
+    -385,
+    64,
+    0
+   ]
+  }
+ ],
+ "hq": {
+  "comment": "trade corner between the entrance door (x 160) and the side wall (x 544): back table on the wall with both ledgers, front table with the six masterpieces; DweFurnitureTableA01 is 260 x 136, top z 55 - no overlap (overlapping tables flicker)",
+  "tables": [
+   [
+    395,
+    1236,
+    0,
+    0
+   ],
+   [
+    395,
+    1090,
+    0,
+    0
+   ]
+  ],
+  "tradeLedger": [
+   310,
+   1236,
+   55,
+   180
+  ],
+  "achievementBoard": [
+   480,
+   1236,
+   55,
+   180
+  ],
+  "display": [
+   [
+    295,
+    1090,
+    58,
+    0
+   ],
+   [
+    335,
+    1090,
+    58,
+    0
+   ],
+   [
+    375,
+    1090,
+    58,
+    0
+   ],
+   [
+    415,
+    1090,
+    58,
+    0
+   ],
+   [
+    455,
+    1090,
+    58,
+    0
+   ],
+   [
+    495,
+    1090,
+    58,
+    0
+   ]
+  ]
+ }
+}

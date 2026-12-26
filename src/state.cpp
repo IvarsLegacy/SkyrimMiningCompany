@@ -2,6 +2,7 @@
 #include "company.h"
 #include "config.h"
 #include "research.h"
+#include "trade.h"
 #include "ui.h"
 #include "util.h"
 
@@ -206,6 +207,53 @@ namespace SMC::UI
 				log.push_back(std::format("{{\"ago\":{:.1f},\"text\":\"{}\"}}", ago, Esc(e.text)));
 			}
 			root.raw("log", Arr(log));
+		}
+
+		// add-on: shops and achievements
+		{
+			auto& ts = Trade::Get();
+			J t;
+			t.b("on", Trade::Enabled());
+			std::vector<std::string> shops;
+			for (int s = 0; s < Trade::kShops; ++s) {
+				auto& sh = ts.shops[s];
+				auto& in = Trade::Info(s);
+				int   st = Trade::Stage(sh);
+				std::vector<std::string> prices;
+				for (int m = 0; m < 7; ++m) prices.push_back(std::to_string(Trade::GoodPrice(sh, m)));
+				J j;
+				j.str("name", in.name).str("city", in.city).str("goods", in.goods).str("good", in.good).num("ingots", in.ingots)
+					.num("price", Trade::Price(s)).b("owned", sh.owned).num("material", sh.material).b("supply", sh.supply)
+					.num("stage", st).num("sold", sh.sold).num("next", Trade::NextStageAt(sh)).num("stageFrom", cfg.shopStageAt[st - 1])
+					.num("maxMat", Trade::MaxMaterial(st)).num("perDay", Trade::PerDay(sh)).num("wage", Trade::Wage(sh))
+					.num("ebony", sh.soldEbony).num("ebonyNeed", cfg.shopEbonyForMasterpiece).b("masterpiece", sh.masterpiece)
+					.num("problem", static_cast<int>(sh.problem)).num("earned", sh.earned).num("lastMade", sh.lastMade)
+					.num("nextRun", Left(sh.nextRun, now)).raw("prices", Arr(prices))
+					.str("master", s == 4 ? std::string(Trade::MasterpieceName(4)) + " and " + Trade::MasterpieceName(5) : std::string(Trade::MasterpieceName(s)));
+				shops.push_back(j.obj());
+			}
+			t.raw("shops", Arr(shops)).num("goodsSold", ts.goodsSold).num("cycleHours", cfg.shopCycleHours);
+			{
+				std::vector<std::string> at, pd, wg;
+				for (int i = 0; i < Trade::kStages; ++i) {
+					at.push_back(std::to_string(cfg.shopStageAt[i]));
+					pd.push_back(std::to_string(cfg.shopPerDay[i]));
+					wg.push_back(std::to_string(cfg.shopWage[i]));
+				}
+				t.raw("stageAt", Arr(at)).raw("perDay", Arr(pd)).raw("wage", Arr(wg));
+			}
+			std::vector<std::string> ach;
+			for (int i = 0; i < Trade::AchievementCount(); ++i) {
+				auto& a = Trade::AchievementAt(i);
+				auto [cur, goal] = Trade::Progress(i);
+				bool done = (ts.unlocked >> i) & 1;
+				J j;
+				j.str("cat", a.cat).str("name", a.name).str("text", a.text).b("done", done).num("cur", cur).num("goal", goal)
+					.num("ago", done ? std::max(0.0, (now - ts.unlockedAt[i]) * 24.0) : 0.0);
+				ach.push_back(j.obj());
+			}
+			t.raw("ach", Arr(ach)).num("achDone", std::popcount(ts.unlocked));
+			root.raw("trade", t.obj());
 		}
 		return root.obj();
 	}

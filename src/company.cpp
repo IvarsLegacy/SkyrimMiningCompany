@@ -1,6 +1,7 @@
 #include "company.h"
 #include "config.h"
 #include "research.h"
+#include "trade.h"
 #include "ui.h"
 #include "util.h"
 #include "world.h"
@@ -50,6 +51,8 @@ namespace SMC
 			auto& c = Company::Get();
 			World::Sync();
 			World::MirrorGlobals();
+			Trade::Check();
+			Trade::SyncWorld();
 			World::ScheduleClock(c.NextDue());
 			UI::Refresh();
 		}
@@ -401,6 +404,7 @@ namespace SMC
 		m.amount = amount;
 		m.end = 0.0;
 		++stats.minesFound;
+		Trade::OnMineFound(found);
 		StartRest(1, now_, Job::Search);
 		Report(F("Mine {}: the searcher is back - found {} with {} ore.", i + 1, AOre(found), amount));
 	}
@@ -471,6 +475,7 @@ namespace SMC
 			for (int k = 0; k < n; ++k)
 				if (Rand01() < p) ++lost;
 		int survivors = n - lost;
+		Trade::OnMineDone(lost);
 		total = std::max(0, total - lost);
 		stats.deaths += lost;
 		if (survivors < 1) {
@@ -800,6 +805,7 @@ namespace SMC
 			if (s.staffed) take(s.cycleEnd > 0.0 ? s.cycleEnd : s.shiftEnd);
 		if (delivery.active) take(delivery.packEnd > 0.0 ? delivery.packEnd : delivery.returnTime);
 		if (medicRoundAt > 0.0) take(medicRoundAt);
+		take(Trade::NextDue());
 		return t;
 	}
 
@@ -828,6 +834,7 @@ namespace SMC
 			}
 			if (!done && delivery.active && (delivery.packEnd > 0.0 ? delivery.packEnd : delivery.returnTime) == t) { DeliveryStep(); done = true; }
 			if (!done && medicRoundAt == t) { ++medicRound; medicRoundAt = 0.0; done = true; }
+			if (!done && Trade::ProcessDue(t)) done = true;
 			if (!done) {  // should not happen: drop the stale deadline so the loop can not hang
 				logger::warn("Advance: no handler for due time {:.5f}", t);
 				return false;

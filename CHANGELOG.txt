@@ -1,6 +1,12 @@
 Skyrim Mining Company - Changelog
 =================================
 
+2.2.0
+- New (optional plugin SMC_Trade.esp): five workshops outside Whiterun, Windhelm, Solitude, Markarth and Riften. They turn company ingots into weapons, armor, shields, helmets, gauntlets and boots and sell them; five stages each; a masterpiece at stage 5.
+- New: 30 achievements with their own page, including King of the Company (wear all six masterpieces at once).
+- New: Trade Ledger and achievement ledger in the headquarters, masterpiece display, [Shops] section in SkyrimMiningCompany.ini.
+- Updating from 2.1: install over it. Without SMC_Trade.esp everything works as before.
+
 2.1.1
 - Fixed: with My Little Shop or The Booksmith installed, their for-sale sign opened the Skyrim Mining Company purchase. The company sign now uses its own script (SMC_ForSale) and SMC no longer ships EE_forsale.pex, which belongs to those mods.
 - Updating: install over 2.1.0 with your mod manager. If you installed by hand, delete Data\Scripts\EE_forsale.pex only if it came from Skyrim Mining Company, then reinstall My Little Shop / The Booksmith so their own EE_forsale.pex is back.

@@ -70,6 +70,16 @@ namespace SMC
 		double sickDeathChance = 0.30;     // proposal: untreated sickness (meal halves, medicine thirds, both: 1/6, + medic: 0)
 		double contagionChance = 0.5;      // a contagious sick worker infects one other worker at the end of the rest
 
+		// shops (add-on SMC_Trade.esp; docs\KONZEPT-Handel-und-Erfolge.md)
+		std::array<int, 5> shopPrice{ 20000, 30000, 15000, 15000, 15000 };  // weaponsmith, armorer, shieldwright, helmsmith, gauntlets & boots
+		std::array<int, 5> shopStageAt{ 0, 20, 60, 150, 300 };             // goods sold for stage 1..5
+		std::array<int, 5> shopPerDay{ 6, 9, 12, 15, 18 };                 // goods per day by stage
+		std::array<int, 5> shopWage{ 150, 250, 350, 450, 600 };            // wage per day by stage (company safe)
+		int    shopEbonyForMasterpiece = 40;
+		double shopMarkupBase = 1.3;   // good price = ingot value x ingots x (base + step x stage)
+		double shopMarkupStep = 0.1;
+		double shopCycleHours = 4.0;
+
 		// UI
 		bool messageBoxes = false;       // important events as message boxes instead of notifications
 		int  uiHost = 0;                 // company view: 0 Prisma UI first, 1 Magelight UI first (the other one is the fallback)

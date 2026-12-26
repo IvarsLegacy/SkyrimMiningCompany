@@ -17,6 +17,7 @@ unchanged, under the MIT License (`src/MagelightUI_LICENSE.txt`).
 | `view/SkyrimMiningCompany/company.html` | Company windows (one page for Prisma UI and Magelight UI) |
 | `scripts/source/` | Papyrus scripts (activators, MCM, native bindings `SMC_Native`) |
 | `tools/SmcBuilder/` | Plugin builder (C#, [Mutagen](https://github.com/Mutagen-Modding/Mutagen)): builds `SMC.esp` from `esp/source/SMC.esp` and the specs |
+| `tools/TradeBuilder/` | Builder for the optional add-on `SMC_Trade.esp` (workshops, achievements; C#, Mutagen) from `specs/trade.json` and the vanilla masters |
 | `tools/package.ps1` | Builds the release archive |
 | `dist/SkyrimMiningCompany.ini` | Default values |
 
@@ -33,6 +34,7 @@ only the controller.
 1. SKSE plugin: clone CommonLibSSE-NG into `lib/commonlibsse-ng`, then `xmake build -y`.
 2. Papyrus: compile `scripts/source/*.psc` with the Creation Kit compiler (needs SKSE and SkyUI script sources).
 3. Plugin: `dotnet run --project tools/SmcBuilder` (see `Program.cs` for the arguments).
+   Add-on: `dotnet run --project tools/TradeBuilder -- <Data folder> out tools/TradeBuilder/specs/trade.json` writes `out/SMC_Trade.esp`.
 
 Meshes, textures and the modder's resources by Stroti, Tamira and Oaristys are not part of this repository
 and are not covered by the GPL; they ship only in the mod download.

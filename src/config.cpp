@@ -125,6 +125,16 @@ namespace SMC
 			getD("health.injurydeathchance", c.injuryDeathChance);
 			getD("health.sickdeathchance", c.sickDeathChance);
 			getD("health.contagionchance", c.contagionChance);
+			for (int i = 0; i < 5; ++i) {
+				getI(std::format("shops.price{}", i + 1).c_str(), c.shopPrice[i]);
+				getI(std::format("shops.stage{}at", i + 1).c_str(), c.shopStageAt[i]);
+				getI(std::format("shops.stage{}perday", i + 1).c_str(), c.shopPerDay[i]);
+				getI(std::format("shops.stage{}wage", i + 1).c_str(), c.shopWage[i]);
+			}
+			getI("shops.ebonyformasterpiece", c.shopEbonyForMasterpiece);
+			getD("shops.markupbase", c.shopMarkupBase);
+			getD("shops.markupstep", c.shopMarkupStep);
+			getD("shops.cyclehours", c.shopCycleHours);
 			getB("ui.messageboxes", c.messageBoxes);
 			getI("ui.host", c.uiHost);
 		}
@@ -134,6 +144,11 @@ namespace SMC
 			c.maxLots = std::clamp(c.maxLots, 1, 6);
 			c.uiHost = std::clamp(c.uiHost, 0, 1);
 			c.lotSize = std::max(c.lotSize, 1);
+			c.shopStageAt[0] = 0;
+			for (int i = 1; i < 5; ++i) c.shopStageAt[i] = std::max(c.shopStageAt[i], c.shopStageAt[i - 1] + 1);
+			for (auto& v : c.shopPerDay) v = std::max(v, 1);
+			c.shopCycleHours = std::clamp(c.shopCycleHours, 0.5, 24.0);
+			c.shopEbonyForMasterpiece = std::max(c.shopEbonyForMasterpiece, 1);
 			c.deliveryWorkers = std::clamp(c.deliveryWorkers, 1, 2);
 			c.restHours = std::max(c.restHours, 0.0);
 			c.deathChancePerGap = std::clamp(c.deathChancePerGap, 0.0, 1.0);

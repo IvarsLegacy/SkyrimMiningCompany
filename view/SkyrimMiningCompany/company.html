@@ -265,6 +265,11 @@
       TX(T('Research done'), T('{0} of {1}', S.researchDone, S.researchAll));
       TX(T('Workers died'), String(s.deaths), s.deaths ? 'warn' : '');
     }
+    if (S.trade && S.trade.on) {
+      var own = S.trade.shops.filter(function (x) { return x.owned; }).length;
+      foldRow('trade', T('Trade'), T('{0} of 5 workshops · {1} of {2} achievements', own, S.trade.achDone, S.trade.ach.length));
+      if (fold.trade) TABLE('<div class="cards">' + S.trade.shops.map(shopCard).join('') + '</div>');
+    }
     foldRow('journal', T('Journal'), T('{0} entries', S.log.length));
     if (fold.journal) {
       if (!S.log.length) TX(T('No events yet.'), '', 'dim');
@@ -451,6 +456,66 @@
     TX(T('The manager pays from the company safe only. Research stays your job.'), '', 'dim');
   }
 
+  // ---------------- add-on: shops and achievements (SMC_Trade.esp) ----------------
+  var PROBLEM = ['', 'Out of material', 'The safe can not pay the wage', 'No material chosen'];
+  function shopCard(x, i) {
+    if (!x.owned) return card('off', x.name, '', T('For sale'), gold(x.price));
+    var cls = x.problem ? 'warn' : x.lastMade ? 'good' : '';
+    return card(cls, x.name, g(x.earned), T('Stage {0} · {1}', x.stage, x.material >= 0 ? ingW(x.material) : T('idle')),
+      x.problem ? T(PROBLEM[x.problem]) : T('{0} sold · {1} a day', g(x.sold), x.perDay));
+  }
+  function stageMats(st) { var M = [0, 1, 3, 4, 5, 6], a = [], f = st <= 1 ? 0 : M[st - 1] + 1, t = M[st]; for (var m = f; m <= t; ++m) a.push(ore(m)); return a.join(', '); }
+  function pageShop(i) {
+    var R = S.trade, x = R.shops[i];
+    if (!x.owned) {
+      H(T('For sale'));
+      TX(T('A workshop by the road outside {0}. It turns ingots of the Skyrim Mining Company into {1} and sells them on its own: the gold goes to the company safe.', x.city, x.goods));
+      TX(T('Five stages: every stage makes more {0} a day and works better materials. At stage 5 the workshop makes its masterpiece: the {1}.', x.goods, x.master), '', 'dim');
+      TX(T('Price'), gold(x.price));
+      A(T('Buy the {0}', x.name), gold(x.price), 'shopbuy:' + i, T('Paid from the company safe first, then from your purse.'),
+        { locked: !S.bought ? T('Only the owner of the Skyrim Mining Company can buy it.') : money() < x.price ? T('Not enough gold.') : '' });
+      return;
+    }
+    var next = x.next ? (x.sold - x.stageFrom) / (x.next - x.stageFrom) : 1;
+    TABLE('<div class="kpis">' +
+      kpi(T('Stage'), x.stage + ' / 5', x.next ? T('{0} more for stage {1}', g(x.next - x.sold), x.stage + 1) : T('highest stage'), next) +
+      kpi(T('Goods sold'), g(x.sold), T('{0} a day', x.perDay)) +
+      kpi(T('Earned'), g(x.earned), T('wage {0} a day', g(x.wage))) +
+      kpi(T('Masterpiece'), x.masterpiece ? T('made') : x.stage < 5 ? T('stage 5') : x.ebony + ' / ' + x.ebonyNeed, x.master, x.masterpiece ? 1 : x.stage < 5 ? 0 : x.ebony / x.ebonyNeed) + '</div>');
+    if (x.problem) TX(T(PROBLEM[x.problem]), '', 'warn');
+    else if (x.lastMade) TX(T('Last run: {0} {1} sold', x.lastMade, x.goods), T('next in {0}', hrs(x.nextRun)), 'good');
+    else TX(T('First run'), T('in {0}', hrs(x.nextRun)), 'dim');
+    var mats = []; for (var m = 0; m <= x.maxMat; ++m) mats.push(m);
+    var sel = x.material >= 0 ? x.material : 0;
+    A(T('Material: ') + '<span class="pick">' + ingW(sel) + '</span>', T('{0} in stock', g(S.ingotStock[sel])) + ' · ' + T('{0} each', gold(x.prices[sel])),
+      null, T('{0} ingots make one {1}. Stage {2} works up to {3}.', x.ingots, x.good, x.stage, ore(x.maxMat)),
+      { pick: { key: 'shopmat' + i, values: mats, apply: function (v) { act('shopmat:' + i + ':' + v); } } });
+    A(T('Supply from the company stock: {0}', onOff(x.supply)), '', 'shopsupply:' + i + ':' + (x.supply ? 0 : 1),
+      T('The company carts bring the ingots every {0} h. Off: the workshop rests and pays no wage.', R.cycleHours), { cls: x.supply ? 'good' : '' });
+    H(T('Stages'));
+    var rows = '<table><tr><th>' + T('Stage') + '</th><th>' + T('from sold') + '</th><th>' + T('a day') + '</th><th>' + T('wage') + '</th><th>' + T('new materials') + '</th></tr>';
+    var at = R.stageAt, pd = R.perDay, wg = R.wage;
+    for (var s = 1; s <= 5; ++s) rows += '<tr><td' + (s === x.stage ? ' style="color:#f0c98b"' : '') + '>' + s + '</td><td>' + g(at[s - 1]) + '</td><td>' + pd[s - 1] + '</td><td>' + g(wg[s - 1]) + '</td><td>' + stageMats(s) + '</td></tr>';
+    TABLE(rows + '</table>');
+    TX(T('Stage 5: after {0} Ebony {1} the workshop makes the {2}. It goes into the output chest of the headquarters.', x.ebonyNeed, x.goods, x.master), '', 'dim');
+  }
+  function pageShops() {
+    var R = S.trade, own = R.shops.filter(function (x) { return x.owned; }).length;
+    TABLE('<div class="kpis">' + kpi(T('Workshops'), own + ' / 5', '') + kpi(T('Goods sold'), g(R.goodsSold), '') +
+      kpi(T('Masterpieces'), R.shops.reduce(function (n, x, i) { return n + (x.masterpiece ? (i === 4 ? 2 : 1) : 0); }, 0) + ' / 6', '') +
+      kpi(T('Achievements'), R.achDone + ' / ' + R.ach.length, '', R.achDone / R.ach.length) + '</div>');
+    TABLE('<div class="cards">' + R.shops.map(shopCard).join('') + '</div>');
+  }
+  function pageAchievements() {
+    var R = S.trade, cat = '';
+    TABLE('<div class="kpis">' + kpi(T('Unlocked'), R.achDone + ' / ' + R.ach.length, '', R.achDone / R.ach.length) + '</div>');
+    R.ach.forEach(function (a) {
+      if (a.cat !== cat) { cat = a.cat; H(T(cat)); }
+      if (a.done) TX('\u2713  ' + T(a.name) + ' — ' + T(a.text), a.ago < 0.02 ? T('just now') : T('{0} ago', hrs(a.ago)), 'good');
+      else TX(T(a.name) + ' — ' + T(a.text), a.goal > 1 ? g(a.cur) + ' / ' + g(a.goal) : '', 'dim');
+    });
+  }
+
   // [title, page, size]  size: s = small window, m = medium, l = large
   var STATIONS = {
     overview: ['Company Overview', pageOverview, 'l'], workers: ['Workers', pageWorkers, 'm'], hire: ['Workers & Manager', pageHire, 'm'],
@@ -459,7 +524,10 @@
     research: ['Mining Research', pageResearchMining, 'm'], smeltresearch: ['Smelting Research', pageResearchSmelting, 'm'],
     smelter0: ['Smelter 1', function () { pageSmelter(0); }, 's'], smelter1: ['Smelter 2', function () { pageSmelter(1); }, 's'], smelter2: ['Smelter 3', function () { pageSmelter(2); }, 's'],
     stock: ['Stock', pageStock, 's'], sell: ['Sales', pageSell, 'm'], withdraw: ['Withdraw', pageWithdraw, 's'],
-    buy: ['For Sale', pageBuy, 's']
+    buy: ['For Sale', pageBuy, 's'],
+    shop0: ['Weaponsmith', function () { pageShop(0); }, 'm'], shop1: ['Armorer', function () { pageShop(1); }, 'm'], shop2: ['Shieldwright', function () { pageShop(2); }, 'm'],
+    shop3: ['Helmsmith', function () { pageShop(3); }, 'm'], shop4: ['Gauntlets & Boots', function () { pageShop(4); }, 'm'],
+    shops: ['Trade', pageShops, 'l'], achievements: ['Achievements', pageAchievements, 'm']
   };
 
   // ---------------- rendering ----------------
@@ -468,10 +536,11 @@
     var list = document.getElementById('list');
     var oldKey = keepCursor && rowsDef[cur] ? rowsDef[cur].key : null;
     var w = S.workers;
-    var st = S.bought ? (STATIONS[tab] || STATIONS.overview) : STATIONS.buy;
+    var st = S.bought || /^shop\d$/.test(tab) ? (STATIONS[tab] || STATIONS.overview) : STATIONS.buy;
     document.getElementById('panel').className = 'size-' + st[2];
     document.getElementById('title').textContent = T(st[0]);
     document.getElementById('summary').innerHTML = !S.bought ? T('Your gold <b>{0}</b>', g(S.purse)) :
+      /^shop\d$/.test(tab) ? T('Safe <b>{0}</b> · purse {1}', g(S.safe), g(S.purse)) :
       st[2] === 's' ? T('Safe <b>{0}</b> · free workers <b>{1}</b>', g(S.safe), w.free) :
       T('Safe <b>{0}</b> gold · purse {1}<br>Workers <b>{2}</b> / {3} — ', g(S.safe), g(S.purse), w.total, w.slots) + workerLine();
     document.getElementById('hintPick').innerHTML = '<b>&#8592;&#8594;</b> ' + T('change');
@@ -555,6 +624,7 @@
   // ---------------- called by the DLL ----------------
   function update(state) {
     S = state;
+    if (S.trade) S.trade.shops.forEach(function (x, i) { if (x.material >= 0) pick['shopmat' + i] = x.material; });
     if (S.manager) { pick.mgrSearch = Math.min(S.manager.searchOre, S.mining.maxRarity); pick.mgrWorkers = S.manager.workers; pick.mgrSmelt = S.manager.smeltOre; }
     if (document.getElementById('wrap').classList.contains('open')) render(true);
   }

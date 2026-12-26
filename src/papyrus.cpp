@@ -1,6 +1,7 @@
 // Skyrim Mining Company - Papyrus natives (script SMC_Native). The thin replacement scripts on the activators call
 // SMC_Native.Open("page"); the clock script calls SMC_Native.Tick() when its game-time update fires.
 #include "papyrus.h"
+#include "trade.h"
 #include "company.h"
 #include "config.h"
 #include "ui.h"
@@ -43,6 +44,17 @@ namespace SMC::Papyrus
 				return;
 			}
 			UI::Open(p + std::to_string(idx));
+		}
+
+		// test helper: shop s (0..4) is owned and has sold n goods
+		void DebugShop(RE::StaticFunctionTag*, std::int32_t s, std::int32_t n)
+		{
+			SKSE::GetTaskInterface()->AddTask([s, n] {
+				auto& c = Company::Get();
+				std::scoped_lock l(c.lock);
+				Trade::DebugShop(s, n);
+				c.Advance();
+			});
 		}
 
 		void Tick(RE::StaticFunctionTag*)
@@ -176,6 +188,7 @@ namespace SMC::Papyrus
 		{
 			vm->RegisterFunction("Open", "SMC_Native", Open);
 			vm->RegisterFunction("Tick", "SMC_Native", Tick);
+			vm->RegisterFunction("DebugShop", "SMC_Native", DebugShop);
 			vm->RegisterFunction("OpenAt", "SMC_Native", OpenAt);
 			vm->RegisterFunction("IsBought", "SMC_Native", IsBought);
 			vm->RegisterFunction("DebugAddStock", "SMC_Native", DebugAddStock);
