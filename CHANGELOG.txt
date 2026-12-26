@@ -4,6 +4,7 @@ Skyrim Mining Company - Changelog
 2.2.0
 - New (optional plugin SMC_Trade.esp): five workshops outside Whiterun, Windhelm, Solitude, Markarth and Riften. They turn company ingots into weapons, armor, shields, helmets, gauntlets and boots and sell them; five stages each; a masterpiece at stage 5.
 - New: 30 achievements with their own page, including King of the Company (wear all six masterpieces at once).
+- New: icons for achievements, workshops, ores and ingots in the company window.
 - New: Trade Ledger and achievement ledger in the headquarters, masterpiece display, [Shops] section in SkyrimMiningCompany.ini.
 - Updating from 2.1: install over it. Without SMC_Trade.esp everything works as before.
 

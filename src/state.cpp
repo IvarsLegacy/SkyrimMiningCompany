@@ -248,7 +248,7 @@ namespace SMC::UI
 				auto [cur, goal] = Trade::Progress(i);
 				bool done = (ts.unlocked >> i) & 1;
 				J j;
-				j.str("cat", a.cat).str("name", a.name).str("text", a.text).b("done", done).num("cur", cur).num("goal", goal)
+				j.str("id", a.id).str("cat", a.cat).str("name", a.name).str("text", a.text).b("done", done).num("cur", cur).num("goal", goal)
 					.num("ago", done ? std::max(0.0, (now - ts.unlockedAt[i]) * 24.0) : 0.0);
 				ach.push_back(j.obj());
 			}

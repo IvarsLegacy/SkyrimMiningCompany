@@ -22,6 +22,7 @@ function Put([string]$src, [string]$dst) {
 Put "$proj\build\windows\x64\release\SkyrimMiningCompany.dll" 'SKSE\Plugins\SkyrimMiningCompany.dll'
 Put "$proj\dist\SkyrimMiningCompany.ini" 'SKSE\Plugins\SkyrimMiningCompany.ini'
 Put "$proj\view\SkyrimMiningCompany\company.html" 'PrismaUI\views\SkyrimMiningCompany\company.html'
+foreach ($p in Get-ChildItem "$proj\view\SkyrimMiningCompany\icons\*.png") { Put $p.FullName "PrismaUI\views\SkyrimMiningCompany\icons\$($p.Name)" }
 Put "$proj\dist\SMC.esp" 'SMC.esp'
 Put "$proj\dist\SMC_Trade.esp" 'SMC_Trade.esp'   # optional add-on Trade & Achievements (tools\TradeBuilder)
 

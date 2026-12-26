@@ -76,6 +76,13 @@
   .card.good { box-shadow: inset 3px 0 0 #9cc27a; } .card.good .d { color: #b9d99a; }
   .card.warn { box-shadow: inset 3px 0 0 #e08a5a; } .card.warn .m, .card.warn .d { color: #f0a070; }
   .card.off { opacity: 0.45; }
+  /* icons (add-on, painted by Codex): icons\<name>.png next to this page */
+  .ico { width: 4.6vh; height: 4.6vh; vertical-align: middle; margin-right: 0.8vw; flex-shrink: 0; }
+  .ico.s { width: 2.4vh; height: 2.4vh; margin-right: 0.5vw; }
+  .ico.off { filter: grayscale(0.85) brightness(0.75); opacity: 0.7; }
+  .card .t .ico { width: 3.4vh; height: 3.4vh; margin: -0.4vh 0.5vw -0.4vh 0; }
+  .row.ach { align-items: center; }
+  .row.ach .label { display: flex; align-items: center; white-space: normal; }
   .row.fold .label::before { content: "\25B8  "; color: #c9a36a; }
   .row.fold.open .label::before { content: "\25BE  "; }
   .row.fold { font-size: 1.7vh; letter-spacing: 0.1em; text-transform: uppercase; color: #c9a36a; margin-top: 0.6vh; border-top: 1px solid rgba(214,174,112,0.16); }
@@ -119,7 +126,10 @@
   }
   function ore(i) { return S && S.ores[i] !== undefined ? S.ores[i] : '?'; }
   function oreW(i) { return ore(i) + ' ' + T('ore'); }        // "Iron ore"
-  function oreN(i) { return ore(i); }                          // "Iron"
+  function oreN(i) { return ore(i); }
+  var ORE_ICON = ['iron', 'corundum', 'quicksilver', 'moonstone', 'orichalcum', 'malachite', 'ebony'];
+  var SHOP_ICON = ['weapons', 'armor', 'shields', 'helmets', 'gauntlets'];
+  function icon(name, cls) { return '<img class="ico ' + (cls || '') + '" src="icons/' + name + '.png" onerror="this.style.display=\'none\'">'; }                          // "Iron"
   function ingW(i) { return T('{0} ingots', ore(i)); }         // "Iron ingots"
   function aOre(i) { var n = ore(i); return ('AEIOU'.indexOf(n[0]) >= 0 ? 'an ' : 'a ') + n; }
   function esc(t) { return String(t).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
@@ -198,7 +208,7 @@
     var D = S.delivery;
     var t = '<table><tr><th>' + T('Material') + '</th><th>' + T('Ore') + '</th><th>' + T('Ingots') + '</th>' + (prices ? '<th>' + T('Lot of {0} ore', D.lotSize) + '</th><th>' + T('Lot of {0} ingots', D.lotSize) + '</th>' : '') + '</tr>';
     for (var o = 0; o < 7; ++o)
-      t += '<tr><td>' + ore(o) + '</td><td class="' + (S.oreStock[o] ? '' : 'z') + '">' + S.oreStock[o] + '</td><td class="' + (S.ingotStock[o] ? '' : 'z') + '">' + S.ingotStock[o] + '</td>' +
+      t += '<tr><td>' + icon('ore_' + ORE_ICON[o], 's') + icon('ingot_' + ORE_ICON[o], 's') + ore(o) + '</td><td class="' + (S.oreStock[o] ? '' : 'z') + '">' + S.oreStock[o] + '</td><td class="' + (S.ingotStock[o] ? '' : 'z') + '">' + S.ingotStock[o] + '</td>' +
            (prices ? '<td>' + g(S.orePrice[o]) + '</td><td>' + g(S.ingotPrice[o]) + '</td>' : '') + '</tr>';
     TABLE(t + '</table>');
   }
@@ -206,8 +216,9 @@
   // ---------------- overview: cards + fold-out sections ----------------
   var fold = { stock: true, stats: false, journal: false };
   function kpi(t, v, sub, f) { return '<div class="kpi"><div class="t">' + t + '</div><div class="v">' + v + '</div><div class="s">' + (sub || '&nbsp;') + '</div>' + (f === undefined ? '' : bar(f)) + '</div>'; }
-  function card(cls, title, side, main, detail) {
-    return '<div class="card ' + cls + '"><div class="t">' + esc(title) + '<span>' + esc(side || '') + '</span></div><div class="m">' + esc(main) + '</div><div class="d">' + esc(detail || '') + '</div></div>';
+  function cardI(ic, cls, title, side, main, detail) { return card(cls, title, side, main, detail, ic); }
+  function card(cls, title, side, main, detail, ic) {
+    return '<div class="card ' + cls + '"><div class="t">' + (ic ? '<span style="color:inherit;display:flex;align-items:center;white-space:nowrap;overflow:hidden">' + ic + esc(title) + '</span>' : esc(title)) + '<span>' + esc(side || '') + '</span></div><div class="m">' + esc(main) + '</div><div class="d">' + esc(detail || '') + '</div></div>';
   }
   function mineCard(m, i) {
     var n = T('Mine {0}', i + 1);
@@ -459,9 +470,10 @@
   // ---------------- add-on: shops and achievements (SMC_Trade.esp) ----------------
   var PROBLEM = ['', 'Out of material', 'The safe can not pay the wage', 'No material chosen'];
   function shopCard(x, i) {
-    if (!x.owned) return card('off', x.name, '', T('For sale'), gold(x.price));
+    var ic = icon('shop_' + SHOP_ICON[i]);
+    if (!x.owned) return card('off', x.name, '', T('For sale'), gold(x.price), ic);
     var cls = x.problem ? 'warn' : x.lastMade ? 'good' : '';
-    return card(cls, x.name, g(x.earned), T('Stage {0} · {1}', x.stage, x.material >= 0 ? ingW(x.material) : T('idle')),
+    return cardI(ic, cls, x.name, g(x.earned), T('Stage {0} · {1}', x.stage, x.material >= 0 ? ingW(x.material) : T('idle')),
       x.problem ? T(PROBLEM[x.problem]) : T('{0} sold · {1} a day', g(x.sold), x.perDay));
   }
   function stageMats(st) { var M = [0, 1, 3, 4, 5, 6], a = [], f = st <= 1 ? 0 : M[st - 1] + 1, t = M[st]; for (var m = f; m <= t; ++m) a.push(ore(m)); return a.join(', '); }
@@ -511,8 +523,9 @@
     TABLE('<div class="kpis">' + kpi(T('Unlocked'), R.achDone + ' / ' + R.ach.length, '', R.achDone / R.ach.length) + '</div>');
     R.ach.forEach(function (a) {
       if (a.cat !== cat) { cat = a.cat; H(T(cat)); }
-      if (a.done) TX('\u2713  ' + T(a.name) + ' — ' + T(a.text), a.ago < 0.02 ? T('just now') : T('{0} ago', hrs(a.ago)), 'good');
-      else TX(T(a.name) + ' — ' + T(a.text), a.goal > 1 ? g(a.cur) + ' / ' + g(a.goal) : '', 'dim');
+      if (a.done) TX('\u2713  ' + T(a.name) + ' — ' + T(a.text), a.ago < 0.02 ? T('just now') : T('{0} ago', hrs(a.ago)), 'good ach');
+      else TX(T(a.name) + ' — ' + T(a.text), a.goal > 1 ? g(a.cur) + ' / ' + g(a.goal) : '', 'dim ach');
+      out[out.length - 1].icon = icon('ach_' + a.id, a.done ? '' : 'off');
     });
   }
 
@@ -557,7 +570,7 @@
         e = document.createElement('div');
         var selectable = (r.action !== undefined && r.action !== null) || r.pick || r.local;
         e.className = 'row ' + r.cls + (selectable ? ' act' : '') + (r.locked ? ' locked dim' : '');
-        e.innerHTML = '<span class="label">' + (selectable ? r.label : esc(r.label)) + '</span>' + (r.detail ? '<span class="detail">' + esc(r.detail) + '</span>' : '');
+        e.innerHTML = '<span class="label">' + (r.icon || '') + (selectable ? r.label : esc(r.label)) + '</span>' + (r.detail ? '<span class="detail">' + esc(r.detail) + '</span>' : '');
         if (selectable) {
           var idx = rowsDef.length;
           rowsDef.push(r); rowsEl.push(e);
