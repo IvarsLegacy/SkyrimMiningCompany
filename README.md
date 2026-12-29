@@ -31,7 +31,9 @@ only the controller.
 
 ## Building
 
-1. SKSE plugin: clone CommonLibSSE-NG into `lib/commonlibsse-ng`, then `xmake build -y`.
+1. SKSE plugin: put CommonLibSSE-NG 3.7.0 into `lib/commonlibsse-ng`, apply the Skyrim 1.7 patch
+   (`cd lib/commonlibsse-ng && git apply --ignore-whitespace -p1 ../commonlib-1.7.patch`, see `lib/README.md`),
+   then `xmake f -m release --skyrim_se=y --skyrim_ae=y --skyrim_vr=n` and `xmake build -y`.
 2. Papyrus: compile `scripts/source/*.psc` with the Creation Kit compiler (needs SKSE and SkyUI script sources).
 3. Plugin: `dotnet run --project tools/SmcBuilder` (see `Program.cs` for the arguments).
    Add-on: `dotnet run --project tools/TradeBuilder -- <Data folder> out tools/TradeBuilder/specs/trade.json` writes `out/SMC_Trade.esp`.

@@ -1,5 +1,5 @@
 set_xmakever('3.0.1')
-includes('../ETHOS/lib/commonlibsse-ng')
+includes('lib/commonlibsse-ng')  -- own copy since 2.2.0: Skyrim 1.7 patches (see lib/README-commonlib-patch.md)
 
 set_project('SkyrimMiningCompany')
 set_version('2.2.0')

@@ -467,6 +467,19 @@ if (spec?["renameScripts"] is JsonObject rs)
     }
 }
 
+// ---- 2g. message texts (29.12.): "messageTexts": {"<MESG EditorID>": "<new text>"}. The sign's fallback dialog still
+// said "Costs 40,000 Gold" (original mod) and "You don't have enough." also when the SKSE plugin was simply not loaded.
+if (spec?["messageTexts"] is JsonObject mt)
+{
+    foreach (var (edid, txt) in mt)
+    {
+        var msg = mod.Messages.FirstOrDefault(m => string.Equals(m.EditorID, edid, StringComparison.OrdinalIgnoreCase));
+        if (msg == null) { report.Add($"message text: {edid} NOT FOUND"); Console.WriteLine($"message {edid} not found"); continue; }
+        report.Add($"message text: {msg.FormKey.ID:X6} {edid}: \"{msg.Description}\" -> \"{txt}\"");
+        msg.Description = txt!.GetValue<string>();
+    }
+}
+
 // ---- 3. remap all links, write, patch headers ----
 var ownSet = own.ToHashSet();
 foreach (var dead in mod.EnumerateMajorRecords().SelectMany(r => r.EnumerateFormLinks()).Select(l => l.FormKey)

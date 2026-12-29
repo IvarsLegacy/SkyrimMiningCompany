@@ -1,12 +1,15 @@
 Skyrim Mining Company - Changelog
 =================================
 
+Next version (in progress, not released): the optional Trade & Achievements add-on (SMC_Trade.esp, tools/TradeBuilder).
+Its code is already in the plugin; without SMC_Trade.esp it stays off.
+
 2.2.0
-- New (optional plugin SMC_Trade.esp): five workshops outside Whiterun, Windhelm, Solitude, Markarth and Riften. They turn company ingots into weapons, armor, shields, helmets, gauntlets and boots and sell them; five stages each; a masterpiece at stage 5.
-- New: 30 achievements with their own page, including King of the Company (wear all six masterpieces at once).
-- New: icons for achievements, workshops, ores and ingots in the company window.
-- New: Trade Ledger and achievement ledger in the headquarters, masterpiece display, [Shops] section in SkyrimMiningCompany.ini.
-- Updating from 2.1: install over it. Without SMC_Trade.esp everything works as before.
+- New: Skyrim 1.7.x support (1.7.99 and newer, SKSE 2.3, the new Address Library format). Before, the mod stopped at launch with "REL/ID.h(223): failed to open address library file". Tested with the new Address Library format, but not on a real 1.7 game yet. The company windows also need Prisma UI or Magelight UI to run on your game version.
+- Fixed: if SkyrimMiningCompany.dll was not loaded (for example a missing or wrong Address Library file or an unsupported game version), the company sign offered the purchase for 40,000 gold and then said "You don't have enough.", no matter how much gold you had. The sign now tells you that the SKSE plugin is not loaded, and its texts show the right price.
+- New: icons for the ores and ingots on the storage page of the company window.
+- Updating from 2.1: install over it. Your saves keep working.
+
 
 2.1.1
 - Fixed: with My Little Shop or The Booksmith installed, their for-sale sign opened the Skyrim Mining Company purchase. The company sign now uses its own script (SMC_ForSale) and SMC no longer ships EE_forsale.pex, which belongs to those mods.

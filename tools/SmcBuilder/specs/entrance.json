@@ -190,5 +190,9 @@
   },
   "renameScripts": {
     "EE_forsale": "SMC_ForSale"
+  },
+  "messageTexts": {
+    "EE_sale_mainmenusmc": "Do you want to take over the Skyrim Mining Company? It costs 25,000 gold unless the price was changed in the MCM.",
+    "EE_sale_nopesmcsale": "You don't have enough gold. The company safe and your purse together must cover the price."
   }
 }

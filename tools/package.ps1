@@ -1,6 +1,6 @@
 # Skyrim Mining Company 2.0 - builds the release archive (mod-manager layout: the archive root is Data).
 # Output: dist\release\SkyrimMiningCompany-<version>.zip. Reads only; nothing in the game folder is changed.
-param([string]$Version = '2.2.0')
+param([string]$Version = '2.2.0', [switch]$NoTrade)   # -NoTrade: core only, without the Trade & Achievements add-on
 
 $ErrorActionPreference = 'Stop'
 $proj = Split-Path $PSScriptRoot -Parent
@@ -22,13 +22,13 @@ function Put([string]$src, [string]$dst) {
 Put "$proj\build\windows\x64\release\SkyrimMiningCompany.dll" 'SKSE\Plugins\SkyrimMiningCompany.dll'
 Put "$proj\dist\SkyrimMiningCompany.ini" 'SKSE\Plugins\SkyrimMiningCompany.ini'
 Put "$proj\view\SkyrimMiningCompany\company.html" 'PrismaUI\views\SkyrimMiningCompany\company.html'
-foreach ($p in Get-ChildItem "$proj\view\SkyrimMiningCompany\icons\*.png") { Put $p.FullName "PrismaUI\views\SkyrimMiningCompany\icons\$($p.Name)" }
+foreach ($p in Get-ChildItem "$proj\view\SkyrimMiningCompany\icons\*.png") { if ($NoTrade -and $p.Name -notmatch '^(ore|ingot)_') { continue }; Put $p.FullName "PrismaUI\views\SkyrimMiningCompany\icons\$($p.Name)" }
 Put "$proj\dist\SMC.esp" 'SMC.esp'
-Put "$proj\dist\SMC_Trade.esp" 'SMC_Trade.esp'   # optional add-on Trade & Achievements (tools\TradeBuilder)
+if (-not $NoTrade) { Put "$proj\dist\SMC_Trade.esp" 'SMC_Trade.esp' }   # optional add-on Trade & Achievements (tools\TradeBuilder)
 
 # scripts: the 2.0 replacements + the one original script the ESP still needs unchanged
-foreach ($p in Get-ChildItem "$proj\build\scripts\*.pex") { Put $p.FullName "Scripts\$($p.Name)" }
-foreach ($p in Get-ChildItem "$proj\scripts\source\*.psc") { Put $p.FullName "Source\Scripts\$($p.Name)" }
+foreach ($p in Get-ChildItem "$proj\build\scripts\*.pex") { if ($NoTrade -and $p.BaseName -eq 'SMC_TradeStation') { continue }; Put $p.FullName "Scripts\$($p.Name)" }
+foreach ($p in Get-ChildItem "$proj\scripts\source\*.psc") { if ($NoTrade -and $p.BaseName -eq 'SMC_TradeStation') { continue }; Put $p.FullName "Source\Scripts\$($p.Name)" }
 Put "$data\Scripts\EE_TeleportToCompany.pex" 'Scripts\EE_TeleportToCompany.pex'
 if (Test-Path "$data\Source\Scripts\EE_TeleportToCompany.psc") { Put "$data\Source\Scripts\EE_TeleportToCompany.psc" 'Source\Scripts\EE_TeleportToCompany.psc' }
 

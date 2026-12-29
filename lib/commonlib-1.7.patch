@@ -1,0 +1,163 @@
+diff -ru --strip-trailing-cr a/include/REL/ID.h b/include/REL/ID.h
+--- a/include/REL/ID.h	2026-03-09 19:14:00.000000000 +0100
++++ b/include/REL/ID.h	2026-12-29 09:24:36.676221500 +0100
+@@ -181,12 +181,8 @@
+ 				});
+ 
+ 			bool failed = false;
+-			if (it == _id2offset.end()) {
++			if (it == _id2offset.end() || it->id != a_id) {  // SMC patch: exact match (format 5 has gaps)
+ 				failed = true;
+-			} else if SKYRIM_REL_VR_CONSTEXPR (Module::IsVR()) {
+-				if (it->id != a_id) {
+-					failed = true;
+-				}
+ 			}
+ 			if (failed) {
+ 				stl::report_and_fail(
+@@ -257,6 +253,28 @@
+ 			{
+ 				std::int32_t format{};
+ 				a_in.readin(format);
++				_format = format;
++				// SMC patch 29.12.2026: Skyrim 1.7 ships Address Library format 5 (header: version[4], name[64],
++				// pointer size, data format, count; then one uint32 RVA per id, id = index).
++				if (format == 5 && a_formatVersion == 2) {
++					std::uint32_t v5[4]{};
++					char          name[64]{};
++					std::uint32_t ptrSize{}, dataFormat{}, count{};
++					a_in.readin(v5);
++					a_in.readin(name);
++					a_in.readin(ptrSize);
++					a_in.readin(dataFormat);
++					a_in.readin(count);
++					if (ptrSize != sizeof(std::uintptr_t) || dataFormat != 0 || count == 0) {
++						stl::report_and_fail("invalid Address Library format 5 header"sv);
++					}
++					for (std::size_t i = 0; i < 4; ++i) {
++						_version[i] = static_cast<std::uint16_t>(v5[i]);
++					}
++					_pointerSize = static_cast<std::int32_t>(ptrSize);
++					_addressCount = static_cast<std::int32_t>(count);
++					return;
++				}
+ 				if (format != a_formatVersion) {
+ 					stl::report_and_fail(
+ 						std::format(
+@@ -287,8 +305,11 @@
+ 
+ 			[[nodiscard]] Version version() const noexcept { return _version; }
+ 
++			[[nodiscard]] std::int32_t format() const noexcept { return _format; }
++
+ 		private:
+ 			Version      _version;
++			std::int32_t _format{ 0 };
+ 			std::int32_t _pointerSize{ 0 };
+ 			std::int32_t _addressCount{ 0 };
+ 		};
+@@ -421,6 +442,7 @@
+ 		{
+ 			_mmap.close();
+ 			_id2offset = {};
++			_v5.clear();
+ 		}
+ 
+ 		static IDDatabase              _instance;
+@@ -428,6 +450,7 @@
+ 		static inline std::mutex       _initLock;
+ 		detail::memory_map             _mmap;
+ 		std::span<mapping_t>           _id2offset;
++		std::vector<mapping_t>         _v5;  // SMC patch: format 5 ids, private (not shared with other plugins)
+ 
+ #ifdef ENABLE_SKYRIM_VR
+ 		Version _vrAddressLibraryVersion;
+diff -ru --strip-trailing-cr a/include/REL/Module.h b/include/REL/Module.h
+--- a/include/REL/Module.h	2026-03-09 19:14:00.000000000 +0100
++++ b/include/REL/Module.h	2026-12-29 09:24:36.675221400 +0100
+@@ -169,6 +169,7 @@
+ 					_instance._runtime = Runtime::VR;
+ 					break;
+ 				case 6:
++				case 7:  // SMC patch 29.12.2026: Skyrim 1.7.x uses the AE ids
+ 					_instance._runtime = Runtime::AE;
+ 					break;
+ 				default:
+@@ -341,6 +342,7 @@
+ 					_runtime = Runtime::VR;
+ 					break;
+ 				case 6:
++				case 7:  // SMC patch 29.12.2026: Skyrim 1.7.x uses the AE ids
+ 					_runtime = Runtime::AE;
+ 					break;
+ 				default:
+diff -ru --strip-trailing-cr a/include/SKSE/Interfaces.h b/include/SKSE/Interfaces.h
+--- a/include/SKSE/Interfaces.h	2026-03-09 19:14:00.000000000 +0100
++++ b/include/SKSE/Interfaces.h	2026-12-29 09:25:04.827402100 +0100
+@@ -455,7 +455,10 @@
+ 	enum class StructCompatibility : std::uint32_t
+ 	{
+ 		Dependent = 0,
+-		Independent = 1
++		Independent = 1,
++		// SMC patch 29.12.2026: versionIndependenceEx bit 1 = the plugin reads Address Library format 5 (SKSE 2.3 / Skyrim 1.7)
++		DependentAddressLibraryV5 = 2,
++		IndependentAddressLibraryV5 = 3
+ 	};
+ 
+ 	struct PluginDeclaration
+diff -ru --strip-trailing-cr a/include/SKSE/Version.h b/include/SKSE/Version.h
+--- a/include/SKSE/Version.h	2026-03-09 19:14:00.000000000 +0100
++++ b/include/SKSE/Version.h	2026-12-29 09:24:36.676221500 +0100
+@@ -32,6 +32,8 @@
+ 	constexpr REL::Version RUNTIME_SSE_1_6_678(1, 6, 678, 0);
+ 	constexpr REL::Version RUNTIME_SSE_1_6_1130(1, 6, 1130, 0);
+ 	constexpr REL::Version RUNTIME_SSE_1_6_1170(1, 6, 1170, 0);
++	constexpr REL::Version RUNTIME_SSE_1_7_99(1, 7, 99, 0);    // SMC patch: Address Library format 5
++	constexpr REL::Version RUNTIME_SSE_1_7_104(1, 7, 104, 0);
+ 
+ 	constexpr auto RUNTIME_SSE_LATEST_AE = RUNTIME_SSE_1_6_1170;
+ 	constexpr auto RUNTIME_SSE_LATEST_SE = RUNTIME_SSE_1_5_97;
+diff -ru --strip-trailing-cr a/src/REL/ID.cpp b/src/REL/ID.cpp
+--- a/src/REL/ID.cpp	2026-03-09 19:14:00.000000000 +0100
++++ b/src/REL/ID.cpp	2026-12-29 09:24:46.440338000 +0100
+@@ -103,6 +103,23 @@
+ 				return stl::report_and_error("version mismatch"sv, a_failOnError);
+ 			}
+ 
++			// SMC patch 29.12.2026: Address Library format 5 (Skyrim 1.7): one uint32 RVA per id, id = index, 0 = unused.
++			// Kept in a private vector (sorted by id by construction) instead of the shared mapping other plugins use.
++			if (header.format() == 5) {
++				const auto count = header.address_count();
++				_v5.clear();
++				_v5.reserve(count);
++				for (std::size_t id = 0; id < count; ++id) {
++					std::uint32_t rva{};
++					in.readin(rva);
++					if (rva != 0) {
++						_v5.push_back(mapping_t{ static_cast<std::uint64_t>(id), static_cast<std::uint64_t>(rva) });
++					}
++				}
++				_id2offset = { _v5.data(), _v5.size() };
++				return true;
++			}
++
+ 			auto mapname = L"CommonLibSSEOffsets-v2-"s;
+ 			mapname += a_version.wstring();
+ 			const auto byteSize = static_cast<std::size_t>(header.address_count()) * sizeof(mapping_t);
+--- a/xmake-rules.lua	2026-03-09 19:14:00.000000000 +0100
++++ b/xmake-rules.lua	2026-12-29 09:25:04.828397400 +0100
+@@ -81,11 +81,11 @@
+         local conf = target:extraconf("rules", "commonlibsse-ng.plugin")
+         local conf_dir = path.join(target:autogendir(), "rules", "commonlibsse-ng", "plugin")
+ 
+-        local conf_opt_struct_compatibility = "SKSE::StructCompatibility::Independent"
++        local conf_opt_struct_compatibility = "SKSE::StructCompatibility::IndependentAddressLibraryV5"  -- SMC patch: SKSE 2.3 / Skyrim 1.7
+         local conf_opt_runtime_compatibility = "SKSE::VersionIndependence::AddressLibrary"
+         if conf.options then
+             if conf.options.struct_dependent then
+-                conf_opt_struct_compatibility = "SKSE::StructCompatibility::Dependent"
++                conf_opt_struct_compatibility = "SKSE::StructCompatibility::DependentAddressLibraryV5"
+             end
+ 
+             if conf.options.address_library or conf.options.signature_scanning then
