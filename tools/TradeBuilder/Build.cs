@@ -359,6 +359,7 @@ static class Build
         wOut.TopCell = top;
         mod.Worldspaces.Add(wOut);
 
+        mod.ModHeader.Stats.Version = 1.7f;  // header 1.70: plain Skyrim 1.5.97 does not load 1.71 plugins
         mod.ModHeader.Stats.NextFormID = next;
         var outPath = Path.Combine(outDir, "SMC_Trade.esp");
         mod.WriteToBinary(outPath, new BinaryWriteParameters { MastersListOrdering = new MastersListOrderingByLoadOrder(new[] { Sky, ModKey.FromNameAndExtension("Update.esm"), ModKey.FromNameAndExtension("Dawnguard.esm"), ModKey.FromNameAndExtension("HearthFires.esm"), ModKey.FromNameAndExtension("Dragonborn.esm"), Smc }) });

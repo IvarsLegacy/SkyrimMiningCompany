@@ -486,6 +486,7 @@ foreach (var dead in mod.EnumerateMajorRecords().SelectMany(r => r.EnumerateForm
     .Where(k => k.ModKey == key && !k.IsNull && !ownSet.Contains(k) && !map.ContainsValue(k) && k.ID > 0xFFF).Distinct().ToList())
 { map[dead] = FormKey.Null; report.Add($"dead link to {dead.ID:X6} (missing already in the original) set to null"); }
 mod.RemapLinks(map);
+mod.ModHeader.Stats.Version = 1.7f;  // header 1.70: plain Skyrim 1.5.97 does not load 1.71 plugins
 mod.ModHeader.Stats.NextFormID = next;
 var tmp = Path.Combine(outDir, "SMC.tmp.esp");
 mod.WriteToBinary(tmp, new BinaryWriteParameters

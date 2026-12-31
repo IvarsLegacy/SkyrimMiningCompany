@@ -1,6 +1,6 @@
 # Skyrim Mining Company 2.0 - builds the release archive (mod-manager layout: the archive root is Data).
 # Output: dist\release\SkyrimMiningCompany-<version>.zip. Reads only; nothing in the game folder is changed.
-param([string]$Version = '2.2.0', [switch]$NoTrade)   # -NoTrade: core only, without the Trade & Achievements add-on
+param([string]$Version = '2.3.0', [switch]$NoTrade)   # -NoTrade: core only, without the Trade & Achievements add-on
 
 $ErrorActionPreference = 'Stop'
 $proj = Split-Path $PSScriptRoot -Parent
@@ -21,6 +21,8 @@ function Put([string]$src, [string]$dst) {
 # core
 Put "$proj\build\windows\x64\release\SkyrimMiningCompany.dll" 'SKSE\Plugins\SkyrimMiningCompany.dll'
 Put "$proj\dist\SkyrimMiningCompany.ini" 'SKSE\Plugins\SkyrimMiningCompany.ini'
+$atlas = if ($NoTrade) { "$proj\dist\atlas\notrade" } else { "$proj\dist\atlas" }   # core-only build: guide without the Trade articles
+Put "$atlas\lenceviox-skyrim-mining-company.json" 'SKSE\Plugins\SkyrimTutorials\Packs\lenceviox-skyrim-mining-company.json'   # Mod Atlas information pack (optional to read in game)
 Put "$proj\view\SkyrimMiningCompany\company.html" 'PrismaUI\views\SkyrimMiningCompany\company.html'
 foreach ($p in Get-ChildItem "$proj\view\SkyrimMiningCompany\icons\*.png") { if ($NoTrade -and $p.Name -notmatch '^(ore|ingot)_') { continue }; Put $p.FullName "PrismaUI\views\SkyrimMiningCompany\icons\$($p.Name)" }
 Put "$proj\dist\SMC.esp" 'SMC.esp'

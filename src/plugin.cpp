@@ -69,7 +69,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse)
 {
 	SKSE::Init(skse);
 	SetupLog();
-	logger::info("Skyrim Mining Company 2.2.0");
+	logger::info("Skyrim Mining Company 2.2.1");
 	SMC::Cfg().Load();
 	SMC::Papyrus::Init();
 

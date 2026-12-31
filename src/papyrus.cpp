@@ -28,8 +28,13 @@ namespace SMC::Papyrus
 		void OpenAt(RE::StaticFunctionTag*, RE::BSFixedString page, RE::TESObjectREFR* ref)
 		{
 			std::string p = Page(page, "");
-			RE::FormID id = ref ? (ref->GetFormID() & 0x00FFFFFF) : 0;
-			if (ref && ref->GetFile(0) && ref->GetFile(0)->GetFilename() != kPlugin) id = 0;
+			// local id inside SMC.esp: SMC.esp is an ESL, so its refs are FE xxx yyy and only the low 12 bits are ours.
+			// (masking with 0x00FFFFFF kept the light slot xxx: every mine ledger and smelter button opened the overview
+			// unless SMC.esp happened to be the first light plugin)
+			auto file = ref ? ref->GetFile(0) : nullptr;
+			RE::FormID id = 0;
+			if (file && file->GetFilename() == kPlugin)
+				id = ref->GetFormID() & (file->IsLight() ? 0x00000FFFu : 0x00FFFFFFu);
 			int idx = -1;
 			if (p == "mine") {
 				for (int i = 0; i < 3; ++i)

@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "id": "lenceviox-skyrim-mining-company",
+  "title": "Skyrim Mining Company",
+  "version": "2.2.1",
+  "documented_mod_version": "2.2.1",
+  "requires_plugin": "SMC.esp",
+  "articles": [
+    {
+      "id": "getting-started",
+      "category": "Gameplay",
+      "subject": "Skyrim Mining Company",
+      "title": "Getting started",
+      "text": "Skyrim Mining Company lets you own a mining business. You hire workers, send them out to find mines, mine and smelt ore, research better methods and sell the goods for gold. It all keeps running while you play. You just check in now and then and make decisions.\n\nWhere to go: follow the paved road near Riverwood. A small Dwemer door sits in the rock face by the road, and it's on your map from the start, so you can fast travel there. A sign stands in front of the door. Buy the company there for 25,000 gold (the price can be changed in the MCM) and you get the key.\n\nInside the headquarters, the ledgers and boards open the company windows: hiring, mine search, the three mines, research, smelters, storage and sale. A good first day: hire a few workers, send two of them to search for iron, and put the first mine to work as soon as one is found.",
+      "is_overview": true,
+      "tags": [
+        "mining",
+        "company",
+        "riverwood",
+        "headquarters"
+      ]
+    },
+    {
+      "id": "workers",
+      "category": "Gameplay",
+      "subject": "Skyrim Mining Company",
+      "title": "Workers and hiring",
+      "text": "Hire workers at the workers' ledger. Each new worker costs a bit more than the last, and you start with 5 slots. More slots can be bought, up to 20 workers.\n\nWorkers walk around the hall, eat, and sleep in their beds upstairs. After every job they rest for a few hours before they can take the next one. The overview shows who is free, who is busy and who is resting.",
+      "group": "Running the company",
+      "tags": [
+        "hire",
+        "worker",
+        "slots"
+      ]
+    },
+    {
+      "id": "mine-search",
+      "category": "Gameplay",
+      "subject": "Skyrim Mining Company",
+      "title": "Finding mines",
+      "text": "At the mine search board you send searchers out for one kind of ore: iron, corundum, quicksilver, moonstone, orichalcum, malachite or ebony. Iron is the easy start. Rarer ores have to be unlocked through research first.\n\nA search takes some hours and costs a little gold. When the searchers find something, the mine waits in a free mine slot, ready to be worked. The window then says it waits for miners. One worker goes per search. The Search Time research brings searchers back sooner.",
+      "group": "Running the company",
+      "tags": [
+        "search",
+        "ore",
+        "mine"
+      ]
+    },
+    {
+      "id": "mines",
+      "category": "Gameplay",
+      "subject": "Skyrim Mining Company",
+      "title": "Working the mines",
+      "text": "Every mine slot has its own ledger in the headquarters. When a found mine waits for miners, go to that mine's ledger, pick how many workers you want and choose \"Mine with ...\". You need enough free workers and enough gold in the safe for the wages. A hired manager can also staff found mines for you.\n\nYou can run up to three mines at once. Each mine gets up to three miners, and more miners finish it sooner. Miners are paid a wage per job.\n\nSafety matters. If your mine safety research is behind what a mine needs, the miners get hazard pay, and the job can cost lives. Research mine safety to make that go away, or switch worker deaths off in the MCM if you'd rather not deal with it.\n\nWhen a mine is finished, the ore goes into the company stock.",
+      "group": "Running the company",
+      "tags": [
+        "mine",
+        "miners",
+        "safety",
+        "hazard"
+      ]
+    },
+    {
+      "id": "research",
+      "category": "Gameplay",
+      "subject": "Skyrim Mining Company",
+      "title": "Research",
+      "text": "Research makes the whole company better: 25 steps in 9 trees. Ore rarity unlocks the rare ores, and search accuracy makes searches better. Mine safety lowers the danger, and mining time makes mines faster. Workers per mine, ore amount, search time and extra mine slots each help too, and research speed makes research itself faster.\n\nEach step costs gold and ore, plus a researcher's wage, and takes some time. Mining research and smelting research have their own boards.",
+      "group": "Running the company",
+      "tags": [
+        "research",
+        "upgrade",
+        "tree"
+      ]
+    },
+    {
+      "id": "smelter",
+      "category": "Gameplay",
+      "subject": "Skyrim Mining Company",
+      "title": "Smelting",
+      "text": "Three smelting places turn ore into ingots. A smelter works in 12-hour shifts with its own crew and takes the ore from the company stock. You can let a smelter start the next shift on its own, so it keeps going while you are away.\n\nIngots sell for much more than raw ore.",
+      "group": "Running the company",
+      "tags": [
+        "smelt",
+        "ingots",
+        "smelter"
+      ]
+    },
+    {
+      "id": "storage-and-sale",
+      "category": "Gameplay",
+      "subject": "Skyrim Mining Company",
+      "title": "Storage and selling",
+      "text": "The stock page shows how much ore and how many ingots of each kind you have.\n\nTo sell, open the sales board and choose what to send. Goods go out in lots of 50. Delivery workers pack the lot and carry it to the buyers, and that takes a while. Then the gold lands in the company safe.\n\nWhenever the company pays for something, the money comes from the safe first and then from your own purse.",
+      "group": "Running the company",
+      "tags": [
+        "sell",
+        "gold",
+        "safe",
+        "delivery",
+        "stock"
+      ]
+    },
+    {
+      "id": "manager",
+      "category": "Gameplay",
+      "subject": "Skyrim Mining Company",
+      "title": "The manager",
+      "text": "Late in the game you can hire a manager for 300,000 gold. The manager can take over four jobs, each with its own switch: sending workers to search for mines, putting crews into the mines, keeping the smelters going and selling the surplus. A reserve of each material always stays in stock.\n\nThe manager pays only from the company safe, never from your purse, so keep some gold in it. What the manager did shows up in the company log. It's the end goal for a company that runs itself while you go adventuring.",
+      "group": "Running the company",
+      "tags": [
+        "manager",
+        "automation"
+      ]
+    },
+    {
+      "id": "health",
+      "category": "Gameplay",
+      "subject": "Skyrim Mining Company",
+      "title": "Injuries, sickness and the medic",
+      "text": "Workers coming back from a job can be injured or sick. They then lie in the beds upstairs until they are well.\n\nOrder meals and medicine at the workers' ledger. Meals shorten every rest and make sickness rarer, and medicine makes injuries and sickness less dangerous. The company medic is a one-time hire who visits the patients, stops sickness from spreading and makes full care safe.\n\nDon't want any of this? Switch \"Injuries and sickness\" off in the MCM. With \"Workers can die\" off, nobody dies at all.",
+      "group": "Running the company",
+      "tags": [
+        "injury",
+        "sickness",
+        "medic",
+        "meals",
+        "medicine"
+      ]
+    },
+    {
+      "id": "controls",
+      "category": "Gameplay",
+      "subject": "Skyrim Mining Company",
+      "title": "Company windows and controls",
+      "text": "The company windows open from the ledgers and boards in the headquarters. Mouse, keyboard and controller all work:\n- Up/Down or the mouse wheel: choose a row\n- Enter, A or a click: do it\n- Esc, B or a right click: close\n\nThe top line of every window shows the gold in the company safe and how many workers are free. A locked button tells you why, for example \"Not enough gold.\"",
+      "group": "Help",
+      "tags": [
+        "controls",
+        "window",
+        "controller",
+        "keyboard"
+      ]
+    },
+    {
+      "id": "settings",
+      "category": "Gameplay",
+      "subject": "Skyrim Mining Company",
+      "title": "Settings",
+      "text": "The MCM page \"Skyrim Mining Company\" (needs SkyUI) has all costs, times and prices and the switches for worker deaths, injuries and sickness, and message boxes. MCM settings apply to all your saves.\n\nMore values, like worker slots and lot size, are in SkyrimMiningCompany.ini. The windows need Prisma UI or Magelight UI. If you have both, Prisma UI is used unless you change it there.",
+      "group": "Help",
+      "tags": [
+        "mcm",
+        "settings",
+        "ini"
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "category": "Gameplay",
+      "subject": "Skyrim Mining Company",
+      "title": "If something doesn't work",
+      "text": "The sign says the SKSE plugin is not loaded: the company can't be bought without SkyrimMiningCompany.dll. Check that you start the game through SKSE, that Address Library for SKSE Plugins matches your game version, and that Prisma UI or Magelight UI is installed.\n\nA window doesn't open: make sure Prisma UI or Magelight UI is installed and up to date.\n\nDon't remove the mod in the middle of a playthrough. The company lives in your save. Remove it only when you start a new game.",
+      "group": "Help",
+      "tags": [
+        "help",
+        "problem",
+        "not loaded",
+        "sign"
+      ]
+    }
+  ]
+}

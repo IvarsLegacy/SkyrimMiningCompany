@@ -4,6 +4,12 @@ Skyrim Mining Company - Changelog
 Next version (in progress, not released): the optional Trade & Achievements add-on (SMC_Trade.esp, tools/TradeBuilder).
 Its code is already in the plugin; without SMC_Trade.esp it stays off.
 
+2.2.1
+- Fixed: the mine ledgers, the mine info boards and the smelter buttons opened only the company overview, so you could not send miners to a found mine or start smelting. They open their own window again.
+- Fixed: SMC.esp now has plugin header version 1.70 (was 1.71), so Skyrim 1.5.97 without extra plugin-format fixes loads it too.
+- New: an in-game guide for Mod Atlas (optional): getting started, mines, research, smelting, selling, the manager, health, controls and tips.
+- Updating from 2.2.0: install over it. Your saves keep working.
+
 2.2.0
 - New: Skyrim 1.7.x support (1.7.99 and newer, SKSE 2.3, the new Address Library format). Before, the mod stopped at launch with "REL/ID.h(223): failed to open address library file". Tested with the new Address Library format, but not on a real 1.7 game yet. The company windows also need Prisma UI or Magelight UI to run on your game version.
 - Fixed: if SkyrimMiningCompany.dll was not loaded (for example a missing or wrong Address Library file or an unsupported game version), the company sign offered the purchase for 40,000 gold and then said "You don't have enough.", no matter how much gold you had. The sign now tells you that the SKSE plugin is not loaded, and its texts show the right price.
